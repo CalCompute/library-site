@@ -23,14 +23,14 @@ export function directoryRecords(m) {
   const page = directoryPage(m);
   return rowsOf(page).map((r) => {
     const rel = page.rel, regions = list(r['California region']), serves = list(r.Serves), domains = list(r.Domains), offers = list(r.Offers);
-    const name = plain(r.Name), kind = plain(r.Kind), status = plain(r.Status), access = plain(r.Access), getAccess = plain(stated(r['Get access']));
+    const name = plain(r.Name), kind = plain(r.Kind), operator = plain(r.Operator || ''), status = plain(r.Status), access = plain(r.Access), getAccess = plain(stated(r['Get access']));
     const [cost, costNote] = costOf(r.Cost);
     return {
-      id: slugSeg(name), name, kind, regions, serves, domains, offers, status, cost, costNote, getAccess, link: linkOf(r.Link),
+      id: slugSeg(name), name, kind, operator, regions, serves, domains, offers, status, cost, costNote, getAccess, link: linkOf(r.Link),
       summary: access, tags: offers.length ? offers : domains, checked: plain(r.Checked),
       meta: [kind && kind[0].toUpperCase() + kind.slice(1), regions.length > 2 ? `${regions.length} regions` : regions.join(', ')].filter(Boolean),
-      text: [name, kind, access, getAccess, status, cost, ...regions, ...serves, ...domains, ...offers].join(' ').toLowerCase(),
-      fields: [...field('Who can use it', r.Access, rel), ...field('What you get', offers.join(', '), rel), ...field('Cost', stated(r.Cost), rel), ...field('How to get access', stated(r['Get access']), rel),
+      text: [name, kind, operator, access, getAccess, status, cost, ...regions, ...serves, ...domains, ...offers].join(' ').toLowerCase(),
+      fields: [...field('Who runs it', r.Operator, rel), ...field('Who can use it', r.Access, rel), ...field('What you get', offers.join(', '), rel), ...field('Cost', stated(r.Cost), rel), ...field('How to get access', stated(r['Get access']), rel),
         ...field('Topics', offers.length ? domains.join(', ') : '', rel), ...field('Region', regions.join(', '), rel), ...field('Evidence', r.Sources, rel)],
     };
   });
@@ -52,8 +52,8 @@ export function serviceRecords(m, origin) {
     return { title: plain(title), href: x.external ? href : x.route && origin + x.route };
   }).filter((s) => s.href)]));
   return directoryRecords(m).filter((r) => USABLE.includes(r.kind))
-    .map(({ id, name, kind, regions, serves, offers, status, cost, costNote, summary, getAccess, link, checked }) =>
-      ({ id, name, kind, regions, serves, offers, status, cost: unstated(cost), costNote, access: unstated(summary), getAccess, link, checked, sources: sources.get(id) ?? [] }))
+    .map(({ id, name, kind, operator, regions, serves, offers, status, cost, costNote, summary, getAccess, link, checked }) =>
+      ({ id, name, kind, operator, regions, serves, offers, status, cost: unstated(cost), costNote, access: unstated(summary), getAccess, link, checked, sources: sources.get(id) ?? [] }))
     .sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) || COST_ORDER.indexOf(a.cost) - COST_ORDER.indexOf(b.cost) || a.name.localeCompare(b.name));
 }
 

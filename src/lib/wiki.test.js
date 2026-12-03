@@ -245,3 +245,18 @@ test('the AI laws records: every row a law with a kind, a source and dates in or
     for (const x of r.related) assert.ok(recs.some((o) => o.id === x.id), `${r.name}: ${x.name}`);
   }
 });
+test('directory records read the Operator column, and an empty one when a table has none', async () => {
+  const { directoryRecords } = await import('./directory.js');
+  const rel = 'wiki/directories/California AI compute programs and resources.md';
+  const row = (op) => `| A Lab | resource |${op} Statewide | UC | | GPU compute | operating | Free | Faculty | Apply | https://a.example.edu/ | [S](../sources/S.md) | 2026-11-01 |\n`;
+  const withCol = '| Name | Kind | Operator | California region | Serves | Domains | Offers | Status | Cost | Access | Get access | Link | Sources | Checked |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n' + row(' UC Merced |');
+  const without = '| Name | Kind | California region | Serves | Domains | Offers | Status | Cost | Access | Get access | Link | Sources | Checked |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n' + row('');
+  const [a] = directoryRecords({ byRel: new Map([[rel, { rel, body: withCol }]]) });
+  const [b] = directoryRecords({ byRel: new Map([[rel, { rel, body: without }]]) });
+  assert.equal(a.operator, 'UC Merced');
+  assert.equal(a.fields[0][0], 'Who runs it');
+  assert.ok(a.text.includes('uc merced'));
+  assert.equal(b.operator, '');
+  assert.notEqual(b.fields[0]?.[0], 'Who runs it');
+});
+
