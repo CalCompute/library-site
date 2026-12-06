@@ -1,0 +1,8 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Explorer from '../components/Explorer.astro';
+import data from '../explorer/data.json';
+---
+<Layout title="Compute Governance Explorer" description="Who owns, hosts, runs, funds, governs and allocates shared AI and HPC compute, compared across real configurations, with every fact tagged and sourced." bare>
+  <Explorer data={data} corrections />
+</Layout>

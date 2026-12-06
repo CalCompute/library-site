@@ -30,11 +30,10 @@ const placed = new Set(records.flatMap((r) => r.regions).filter((g) => regions.r
 const SERVICE = 'https://californiacompute.org/directory/';
 const directoryViews = [[SERVICE, 'Find a program you can use'], [`${SERVICE}#offers=GPU%20compute`, 'GPU compute'], [`${SERVICE}#serves=Nonprofits`, 'For nonprofits'], [`${SERVICE}#serves=Government`, 'For public agencies'], ['/directory/research/', 'Research projects'], ['/directory/programs/', `Funding and policy (${programRecords(m).length})`], ['/directory/institutions/', 'Research institutions']];
 const ext = (href) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {});
-// The explorer's map and one 3-D view, framed side by side (its ?embed mode). /explorer/ is another Worker's, so in dev it comes
-// from the explorer's own dev server.
-const explorerEmbed = `${import.meta.env.DEV ? 'http://localhost:5173' : ''}/explorer/?embed`;
+// The explorer's map and one 3-D view, framed side by side (pages/embed/explorer.astro).
+const explorerEmbed = '/embed/explorer/';
 // The explorer's own views, by their address tokens (its router.ts), how many systems it holds (its changelog), the
-// system the section opens on (an approach id of its workbook) and its two 3-D views.
+// system the section opens on (an approach id in src/explorer/data.json) and its two 3-D views.
 const explorerViews = { count: 17, first: 'cenic',
   modes: [['strata', 'Strata', 'Who holds each layer'], ['constellation', 'Constellation', 'Who connects to whom']],
   links: [['map', 'Where they are'], ['journeys', 'Follow a request'], ['compare', 'Compare systems'], ['stakeholders', 'Stakeholders'], ['spectrum', 'Bundling spectrum']] };
@@ -90,10 +89,10 @@ const explorerViews = { count: 17, first: 'cenic',
     </div>
     <div class="card overflow-hidden">
       <div class="grid lg:grid-cols-2">
-        <!-- The explorer's Map view (its ?embed#map): the systems by the state that hosts each one, and a key to all of
+        <!-- The explorer's Map view (/embed/explorer/#map): the systems by the state that hosts each one, and a key to all of
              them. A click there chooses a system; the script below shows it in the 3-D frame. -->
         <iframe data-explorer-map src={`${explorerEmbed}#map.california.${explorerViews.first}`} title="Compute Governance Explorer: choose a system on the map or in the list" loading="lazy" class="block h-[36rem] w-full border-b border-gray-200 lg:border-b-0 lg:border-r"></iframe>
-        <!-- The chosen system in 3-D (its ?embed), in one of the explorer's two views. A touch screen gets this frame as
+        <!-- The chosen system in 3-D (/embed/explorer/), in one of the explorer's two views. A touch screen gets this frame as
              a picture: a swipe over it scrolls the page. -->
         <div class="flex h-[36rem] flex-col">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-gray-200 px-4 py-2 text-sm" role="group" aria-label="3-D view">

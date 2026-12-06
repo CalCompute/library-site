@@ -1,5 +1,5 @@
 /* The Compute Governance Explorer in the Research Library's tokens, type and components. .btn, .btn-primary, .chip
-   and .card come from chrome.css (the library's own rules); everything here is nested under .explorer so it never
+   and .card come from the site's global.css; everything here is nested under .explorer so it never
    reaches the library header or footer. Light only, like the rest of the library. */
 .explorer {
   --bg: #fafafa; --surface: #ffffff; --surface-2: #fafafa;
@@ -27,7 +27,7 @@ a:not(.btn):hover { color: var(--accent-strong) }
 
 /* the explorer's own bar: its name, the tabs (underlined text, so they do not repeat the library nav's filled pills
    just above), the data date and Copy link */
-.bar { position: sticky; top: 4rem; z-index: 15; background: #ffffff; border-bottom: 1px solid var(--line) }
+.bar { position: sticky; top: var(--chrome-h, 4rem); z-index: 15; background: #ffffff; border-bottom: 1px solid var(--line) }
 .bar-inner { max-width: 1280px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 16px }
 .brand { flex: none; font-weight: 700; color: var(--accent-strong); white-space: nowrap; cursor: pointer }
 .tabs { flex: 1 1 auto; display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; min-width: 0 }
@@ -317,12 +317,10 @@ a:not(.btn):hover { color: var(--accent-strong) }
 }
 }
 
-/* ?embed (index.html): the 3-D view alone, framed on the library home page. The page around it scrolls, so a vertical
+/* /embed/explorer/ (pages/embed/explorer.astro): the 3-D view alone, framed on the library home page. The page around it scrolls, so a vertical
    swipe passes through and the wheel does not zoom (stage.ts); a sideways drag turns the model. */
 html.embed, html.embed body { background: transparent; overflow: hidden }
-html.embed .lib-header, html.embed .lib-footer, html.embed .bar, html.embed .notice, html.embed .panel,
-html.embed .explorer-meta { display: none }
-html.embed .lib-main { padding-top: 0 }
+html.embed .bar, html.embed .notice, html.embed .panel, html.embed .explorer-meta { display: none }
 html.embed .explorer .explore { display: block; height: 100vh; border: 0 }
 html.embed .explorer .stage { height: 100vh; min-height: 0; touch-action: pan-y }
 /* Only the name: the title's description line covers the top layers on a phone. */
@@ -368,7 +366,7 @@ html.embed .lbl:not(.layer), html.embed .explorer .stage-title { background: rgb
 .map-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-top: 10px }
 .map-foot { margin-top: 24px; font-size: var(--fs-anno); max-width: 75ch }
 @media (max-width: 900px) { .map-grid { grid-template-columns: minmax(0, 1fr) } }
-/* ?embed#map: the map and its key alone, in the library home page's frame. */
+/* /embed/explorer/#map: the map and its key alone, in the library home page's frame. */
 html.embed .explorer #tab-map .wrap { padding: 0; max-width: none }
 html.embed .explorer #tab-map .page-head { display: none }
 .map-embed { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) 19rem; align-items: center; gap: 12px; height: 100vh; padding: 12px 16px; overflow: hidden }

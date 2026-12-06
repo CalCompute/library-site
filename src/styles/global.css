@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The explorer has its own CSS (src/explorer/styles.css); its class names are not Tailwind's. */
+@source not "../explorer";
 
 /* UC palette from the CalCompute public site's tokens.css; Kunst Grotesk is the library's own type. Light only. */
 @font-face { font-family: 'Kunst Grotesk'; src: url('/fonts/Kunst%20Grotesk%20Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
@@ -134,8 +136,7 @@ tr[id] { scroll-margin-top: 5rem; }
 .info-link:hover, .info-link:focus-visible { color: #1295d8; background: #eaf6fc; }
 
 /* The footer's first column: CaliforniaCompute.org's (its Footer.astro and NewsletterForm.astro, footer variant), value
-   for value, so the two sites' footers open the same way. Only the typeface is this site's. The explorer's chrome.css
-   carries a copy; change all three together. */
+   for value, so the two sites' footers open the same way. Only the typeface is this site's. Change both together. */
 .fb { --fb-sm: clamp(0.85rem, 0.82rem + 0.15vw, 0.9375rem); display: flex; flex-direction: column; gap: 0.5rem; }
 .fb-mark { --mark: calc(clamp(1.25rem, 1.18rem + 0.35vw, 1.5rem) * 1.5); align-self: flex-start; display: inline-flex; align-items: center; gap: calc(var(--mark) * 60 / 453); color: #fff; transition: color 150ms ease; }
 .fb-mark img { display: block; height: calc(var(--mark) * 512 / 454); width: auto; }

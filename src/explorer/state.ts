@@ -14,12 +14,14 @@ export const S = {
   compare: ["empire", "mghpcc", "cscs"] as string[],
   stake: "state",
   mapState: "california", // the Map view's chosen state, as a slug
-  mapPick: "", // the system chosen in the Map view's embed (?embed#map.<state>.<approach>)
+  mapPick: "", // the system chosen in the Map view's embed (/embed/explorer/#map.<state>.<approach>)
   journey: "j-empire",
   step: 0,
 };
 
-/** ?embed: the library home page frames the 3-D view alone (index.html, styles.css html.embed). */
-export const EMBED = typeof location !== "undefined" && /[?&]embed\b/.test(location.search);
+/** /embed/explorer/: the library home page frames the 3-D view or the map alone (styles.css html.embed). */
+export const EMBED = typeof location !== "undefined" && location.pathname.startsWith("/embed/");
+/** Correction links go to the library's Suggest or correct form; a site without it leaves data-corrections off (Explorer.astro). */
+export const CORRECTIONS = typeof document !== "undefined" && !!document.querySelector(".explorer[data-corrections]");
 
 export const RM = typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

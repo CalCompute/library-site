@@ -1,10 +1,7 @@
-import "./chrome.css";
-import "./styles.css";
 import { AMAP, D, ui } from "./data";
 import { nav, parseHash, syncHash } from "./router";
-import { EMBED, S, type Tab } from "./state";
-import { correctionHref, initNewsletter } from "./forms";
-import { $, closeOverlay, esc, initGlossary, overlay, overlayOpen, toast } from "./ui";
+import { CORRECTIONS, EMBED, S, type Tab } from "./state";
+import { $, correctionHref, closeOverlay, esc, initGlossary, overlay, overlayOpen, toast } from "./ui";
 import { hideExplore, initExplore, setApproach, showExplore } from "./views/explore";
 import { renderStart } from "./views/start";
 import { renderMap } from "./views/map";
@@ -13,21 +10,11 @@ import { renderChangelog, renderCompare, renderSpectrum, renderStakeholders } fr
 
 function applyUiText() {
   document.querySelectorAll<HTMLElement>("[data-ui]").forEach((el) => { const t = ui(el.dataset.ui!); if (t) el.textContent = t; });
-  $("#year").textContent = String(new Date().getFullYear());
   $("#verifiedLine").textContent = `Data last verified ${D.lastVerified}`;
   const latest = D.changelog[0];
   $("#footerVersion").textContent = latest ? `Version ${latest.version} · ${latest.date}` : "";
-  $("#footerIssue").innerHTML = `<a href="${correctionHref("the whole explorer")}">Suggest a correction</a>`;
+  if (CORRECTIONS) $("#footerIssue").innerHTML = `<a href="${correctionHref("the whole explorer")}">Suggest a correction</a>`;
 }
-
-// The header's small-screen menu (a <details>, as in library-site Layout.astro): close on Escape and on a click outside it.
-const libMenu = $("#libMenu") as HTMLDetailsElement;
-addEventListener("keydown", (e) => { if (e.key === "Escape" && libMenu.open) { libMenu.open = false; libMenu.querySelector("summary")!.focus(); } });
-addEventListener("click", (e) => { if (libMenu.open && !libMenu.contains(e.target as Node)) libMenu.open = false; });
-// The header's Search button opens the library's search dialog; a modified click follows the link.
-const libSearch = $("#libSearch") as HTMLDialogElement;
-$("#libSearchOpen").addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); libSearch.showModal(); libSearch.querySelector("input")!.select(); });
-libSearch.addEventListener("click", (e) => { if (e.target === libSearch) libSearch.close(); });
 
 function go(tab: Tab) {
   S.tab = tab;
@@ -81,7 +68,6 @@ function init() {
   applyUiText();
   initExplore();
   initGlossary();
-  initNewsletter();
   document.querySelectorAll<HTMLElement>(".tab").forEach((b) => b.addEventListener("click", () => go(b.dataset.tab as Tab)));
   $("#copyLinkBtn").addEventListener("click", copyLink);
   const brand = $(".brand"); brand.setAttribute("role", "link"); brand.tabIndex = 0; brand.title = ui("start.tab", "Start here");

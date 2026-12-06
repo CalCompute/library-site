@@ -50,14 +50,14 @@ export function renderMap() {
   const drawn = usMap.states.toSorted((a, b) => Number(a.name === sel) - Number(b.name === sel) || Number(byState.has(a.name)) - Number(byState.has(b.name)));
   const svg = `<svg class="us-map" viewBox="0 0 ${usMap.width} ${usMap.height}" role="group" aria-label="${esc(ui("map.aria", "Map of the United States. The states with a documented system are buttons; the list beside the map gives the same choices."))}">${drawn.map(shape).join("")}${usMap.states.map(label).join("")}</svg>`;
 
-  // ?embed#map: the library home page's frame. The map and a key to every system. Inside a frame, a click chooses a
+  // /embed/explorer/#map: the library home page's frame. The map and a key to every system. Inside a frame, a click chooses a
   // system: it is marked here and the page is told (it shows that system in the 3-D frame beside this one). Opened by
   // itself, the same lines are links into the full explorer.
   if (EMBED) {
     const framed = window.parent !== window;
     const chosen = AMAP[S.mapPick] ?? here[0];
     const chosenState = stateOf(chosen);
-    const line = (a: ApproachView, where: string) => `<li><a href="${location.pathname}#explore.${a.id}" target="_top" data-pick="${a.id}"${a.id === chosen.id ? ' aria-current="true"' : ""}><b>${esc(a.tag)}</b><span>${esc(a.name)}</span><span class="muted">${esc(where)}</span></a></li>`;
+    const line = (a: ApproachView, where: string) => `<li><a href="/explorer/#explore.${a.id}" target="_top" data-pick="${a.id}"${a.id === chosen.id ? ' aria-current="true"' : ""}><b>${esc(a.tag)}</b><span>${esc(a.name)}</span><span class="muted">${esc(where)}</span></a></li>`;
     const group = (title: string, items: ApproachView[], where: (a: ApproachView) => string) => (items.length ? `<li class="map-group">${esc(title)}</li>${items.map((a) => line(a, where(a))).join("")}` : "");
     const key = states.flatMap((n) => byState.get(n)!.map((a) => line(a, n))).join("")
       + group(ui("map.national", "National"), national, () => "U.S.")
@@ -66,7 +66,7 @@ export function renderMap() {
       const list = byState.get(s.name);
       if (!list) return `<path class="st" d="${s.d}" aria-hidden="true"/>`;
       const names = `${s.name}: ${list.map((a) => a.name).join(", ")}`;
-      return `<a href="${location.pathname}#map.${slug(s.name)}" target="_top" data-pick="${list[0].id}" aria-label="${esc(names)}"><path class="st has${s.name === chosenState ? " sel" : ""}${s.name === HOME ? " home" : ""}" d="${s.d}"><title>${esc(names)}</title></path></a>`;
+      return `<a href="/explorer/#map.${slug(s.name)}" target="_top" data-pick="${list[0].id}" aria-label="${esc(names)}"><path class="st has${s.name === chosenState ? " sel" : ""}${s.name === HOME ? " home" : ""}" d="${s.d}"><title>${esc(names)}</title></path></a>`;
     }).join("");
     const body = $("#mapBody");
     body.innerHTML = `<div class="map-embed"><svg class="us-map" viewBox="0 0 ${usMap.width} ${usMap.height}" role="group" aria-label="${esc(ui("map.aria.embed", "Map of the United States, with the states that host a documented system marked. The list gives the same choices."))}">${linked}${usMap.states.map(label).join("")}</svg><ol class="map-list">${key}</ol></div>`;
@@ -78,7 +78,7 @@ export function renderMap() {
       renderMap(); syncHash();
       window.parent.postMessage({ type: "explorer:select", approach: id }, "*"); // an id only; the page checks who sent it
     } : null;
-    document.documentElement.classList.add("ready"); // an embed stays hidden until its view has drawn (index.html)
+    document.documentElement.classList.add("ready"); // an embed stays hidden until its view has drawn (pages/embed/explorer.astro)
     return;
   }
 

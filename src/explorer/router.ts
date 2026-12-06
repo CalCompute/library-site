@@ -1,5 +1,5 @@
 import { AMAP, JMAP, CAT } from "./data";
-import { EMBED, S, type Tab, type View } from "./state";
+import { S, type Tab, type View } from "./state";
 import type { FlowType } from "./types";
 
 const TABS: Tab[] = ["start", "explore", "map", "journeys", "compare", "stakeholders", "spectrum", "changelog"];
@@ -48,22 +48,6 @@ export function parseHash() {
   if (p[0] === "stakeholders" && CAT[p[1]]) S.stake = p[1];
   if (p[0] === "map" && p[1]) { S.mapState = p[1]; if (AMAP[p[2]]) S.mapPick = p[2]; } // a state's name as a slug (the Map view checks it), then the embed's chosen system
 }
-/** Page view for GoatCounter. Counts tab, approach, journey and stakeholder, not view or flow toggles. */
-let lastPath = "";
-function countView() {
-  if (EMBED) return; // a home page visit, not an explorer view
-  const path = "/" + (S.tab === "explore" ? `explore/${S.approach}` : S.tab === "journeys" ? `journeys/${S.journey}` : S.tab === "stakeholders" ? `stakeholders/${S.stake}` : S.tab);
-  if (path === lastPath) return;
-  try {
-    const gc = (window as any).goatcounter;
-    if (!gc?.count) return; // script not loaded yet; the load handler below retries
-    const site = location.hostname.startsWith("vashishthdoshi") ? "" : "/calcompute";
-    gc.count({ path: site + path, title: (site + path).slice(1) });
-    lastPath = path;
-  } catch { /* analytics must never break the page */ }
-}
-window.addEventListener("load", countView);
 export function syncHash() {
-  countView();
   try { history.replaceState(null, "", "#" + encodeHash()); } catch { /* sandboxed frames may refuse */ }
 }

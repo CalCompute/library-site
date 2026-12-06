@@ -1,9 +1,8 @@
-import { correctionHref } from "../forms";
 import { AMAP, APPROACHES, CAT, D, LN, MAIN_LAYERS, SRC, approachLabel, heldCount, isBundled, ordered, ui } from "../data";
 import { nav, syncHash } from "../router";
 import { Stage } from "../stage";
-import { EMBED, RM, S, type View } from "../state";
-import { $, FLOW_DESC, FLOW_NAMES, STATUSES, esc, layerList, lineSwatch, logo, logoStrip, openSource, overlay, rich, statusChip, statusDesc, toast } from "../ui";
+import { CORRECTIONS, EMBED, RM, S, type View } from "../state";
+import { $, FLOW_DESC, FLOW_NAMES, STATUSES, correctionHref, esc, layerList, lineSwatch, logo, logoStrip, openSource, overlay, rich, statusChip, statusDesc, toast } from "../ui";
 import type { ApproachView, FlowType } from "../types";
 import { readKeyHtml } from "./start";
 
@@ -58,7 +57,7 @@ export function showExplore() {
   }
   sync();
   stage.ok && stage.start();
-  // ?embed: show the frame once the first frame of the stage has been painted (index.html).
+  // /embed/explorer/: show the frame once the first frame of the stage has been painted (pages/embed/explorer.astro).
   if (EMBED) requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
 }
 export const hideExplore = () => stage?.stop();
@@ -120,7 +119,7 @@ function renderDrawer() {
     <div class="panel-section"><span class="group-label">${esc(cat?.name ?? "")}: motivation and cost</span><div class="profile"><div><b>Wants</b>${esc(cat?.wants ?? "")}</div><div><b>Pays or risks</b>${esc(cat?.paysOrRisks ?? "")}</div><div><b>Lever</b>${esc(cat?.lever ?? "")}</div></div>
       <button type="button" class="btn" data-gostake="${e.category}" style="align-self:flex-start">See ${esc((cat?.name ?? "").toLowerCase())} across all approaches</button></div>
     <div class="panel-section"><span class="group-label">Flows</span>${ins.length || outs.length ? `<ul class="plain-list">${ins.map((f) => fl(f, "in")).join("")}${outs.map((f) => fl(f, "out")).join("")}</ul>` : "<p>No flows recorded.</p>"}</div>
-    <div class="panel-section"><a class="btn" style="align-self:flex-start" href="${esc(correctionHref(`${e.name} in ${a.name}`))}" target="_blank" rel="noopener">Suggest a correction</a></div>`;
+    ${CORRECTIONS ? `<div class="panel-section"><a class="btn" style="align-self:flex-start" href="${esc(correctionHref(`${e.name} in ${a.name}`))}" target="_blank" rel="noopener">Suggest a correction</a></div>` : ""}`;
 }
 
 function exportImage() {

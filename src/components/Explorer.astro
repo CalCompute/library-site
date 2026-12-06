@@ -1,0 +1,122 @@
+---
+// The Compute Governance Explorer (src/explorer/): its markup, its data as JSON and its script. The same files are in
+// both sites. corrections: link each fact to the library's Suggest or correct form (SuggestDialog.astro).
+import '../explorer/styles.css';
+const { data, corrections = false } = Astro.props;
+---
+<div class="explorer" data-corrections={corrections || undefined}>
+  <div class="bar"><div class="bar-inner">
+    <span class="brand">Compute Governance Explorer</span>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-tab="start" aria-controls="tab-start" data-ui="start.tab">Start here</button>
+      <button class="tab" role="tab" data-tab="explore" aria-controls="tab-explore">Explore</button>
+      <button class="tab" role="tab" data-tab="map" aria-controls="tab-map" data-ui="map.tab">Map</button>
+      <button class="tab" role="tab" data-tab="journeys" aria-controls="tab-journeys">Journeys</button>
+      <button class="tab" role="tab" data-tab="compare" aria-controls="tab-compare">Compare</button>
+      <button class="tab" role="tab" data-tab="stakeholders" aria-controls="tab-stakeholders">Stakeholders</button>
+      <button class="tab" role="tab" data-tab="spectrum" aria-controls="tab-spectrum">Bundling spectrum</button>
+      <button class="tab" role="tab" data-tab="changelog" aria-controls="tab-changelog">Changelog</button>
+    </nav>
+    <div class="bar-meta">
+      <button class="btn" id="copyLinkBtn" type="button" aria-label="Copy link"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 013.7 3.7L10.7 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 01-3.7-3.7L5.3 7.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Copy link</span></button>
+    </div>
+  </div></div>
+  <div class="notice"><div class="notice-inner"><span data-ui="notice"></span><span class="verified" id="verifiedLine"></span></div></div>
+
+  <div>
+    <section id="tab-start" data-panel="start" role="tabpanel" hidden><div class="wrap" id="startBody"></div></section>
+
+    <section id="tab-explore" data-panel="explore" role="tabpanel" hidden>
+      <div class="explore">
+        <aside class="panel panel-left" aria-label="Explorer controls">
+          <div class="panel-section">
+            <h1 data-ui="explore.title">Explore</h1>
+            <p class="muted" data-ui="explore.intro"></p>
+            <button class="btn" type="button" id="helpBtn" data-ui="start.helpbutton">How to read this</button>
+          </div>
+          <div class="panel-section">
+            <span class="group-label" id="viewsLabel">View</span>
+            <div class="views" role="group" aria-labelledby="viewsLabel" id="viewBtns"></div>
+          </div>
+          <div class="panel-section">
+            <span class="group-label">Approaches</span>
+            <div class="stack-y" id="apprCore"></div>
+            <span class="group-label spaced">Contrast cases</span>
+            <div class="stack-y" id="apprIntl"></div>
+          </div>
+          <div class="panel-section">
+            <span class="group-label">Flows</span>
+            <div class="stack-y" id="flowToggles"></div>
+          </div>
+          <div class="panel-section">
+            <span class="group-label">Display</span>
+            <label class="toggle"><input type="checkbox" id="optBundling"><svg viewBox="0 0 44 12" aria-hidden="true"><rect x="2" y="1" width="12" height="10" fill="var(--accent)"/><rect x="18" y="3" width="8" height="6" fill="none" stroke="var(--accent)"/><rect x="30" y="3" width="8" height="6" fill="none" stroke="var(--accent)"/></svg><span>Highlight bundling</span></label>
+            <label class="toggle"><input type="checkbox" id="optLabels" checked><svg viewBox="0 0 44 12" aria-hidden="true"><rect x="2" y="2" width="40" height="8" rx="2" fill="none" stroke="var(--accent)"/></svg><span>Show labels</span></label>
+            <div class="actions">
+              <button class="btn" type="button" id="resetViewBtn">Reset view</button>
+              <button class="btn" type="button" id="exportBtn">Export image</button>
+            </div>
+          </div>
+        </aside>
+        <div class="stage" id="stage">
+          <div class="stage-labels" id="stageLabels" aria-hidden="true"></div>
+          <div class="stage-head"><div class="stage-title" id="stageTitle"></div></div>
+          <div class="legend" id="legend" aria-hidden="true"></div>
+          <div class="stage-hint" id="stageHint" aria-hidden="true">Drag or swipe to turn, scroll or pinch to zoom</div>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+        <aside class="panel panel-right" id="drawer" aria-label="Detail" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <section id="tab-journeys" data-panel="journeys" role="tabpanel" hidden><div class="wrap">
+      <div class="page-head"><h2 data-ui="journeys.title">Journeys</h2><p data-ui="journeys.intro"></p></div>
+      <div class="purpose-key" id="purposeKey"></div>
+      <div class="jgrid" id="jgrid"></div>
+      <div id="journeyBody"></div>
+    </div></section>
+
+    <section id="tab-map" data-panel="map" role="tabpanel" hidden><div class="wrap">
+      <div class="page-head"><h2 data-ui="map.title">Where the systems are</h2><p data-ui="map.intro">Each system in this explorer, by the state that hosts it. Choose a state to see its systems, then open one or compare them.</p></div>
+      <div id="mapBody"></div>
+    </div></section>
+
+    <section id="tab-compare" data-panel="compare" role="tabpanel" hidden><div class="wrap">
+      <div class="page-head"><h2 data-ui="compare.title">Compare approaches</h2><p data-ui="compare.intro"></p></div>
+      <div class="chips" id="cmpChips"></div>
+      <p id="cmpNote" class="muted note"></p>
+      <div class="scroll-x"><div id="cmpGrid"></div></div>
+      <div class="cmp-summary" id="cmpSummary"></div>
+    </div></section>
+
+    <section id="tab-stakeholders" data-panel="stakeholders" role="tabpanel" hidden><div class="wrap">
+      <div class="page-head"><h2 data-ui="stakeholders.title">Stakeholders</h2><p data-ui="stakeholders.intro"></p></div>
+      <div class="chips" id="stkChips"></div>
+      <div id="stkBody"></div>
+    </div></section>
+
+    <section id="tab-spectrum" data-panel="spectrum" role="tabpanel" hidden><div class="wrap">
+      <div class="page-head"><h2 data-ui="spectrum.title">Bundling spectrum</h2><p data-ui="spectrum.intro"></p></div>
+      <div class="card"><div class="spec" id="spec"></div></div>
+      <div class="scroll-x spaced-top"><table class="table" id="specTable"></table></div>
+    </div></section>
+
+    <section id="tab-changelog" data-panel="changelog" role="tabpanel" hidden><div class="wrap">
+      <div class="page-head"><h2 data-ui="changelog.title">Changelog</h2><p data-ui="changelog.intro"></p></div>
+      <div class="log" id="log"></div>
+    </div></section>
+  </div>
+
+  <div class="explorer-meta">
+    <span id="footerVersion"></span>
+    <span id="footerIssue"></span>
+    <span data-ui="footer.license"></span>
+  </div>
+  <div id="overlayRoot"></div>
+  <noscript><p class="wrap">This explorer needs JavaScript.</p></noscript>
+</div>
+
+<script type="application/json" id="explorer-data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+<script>
+  import '../explorer/main.ts';
+</script>

@@ -1,0 +1,22 @@
+---
+// The explorer's 3-D view or map alone (#explore.<id>.<view> or #map.<state>.<id>), framed by the home page's explorer
+// section. Not a page of its own: noindex, and its canonical is /explorer/.
+import '../../styles/global.css';
+import Explorer from '../../components/Explorer.astro';
+import data from '../../explorer/data.json';
+---
+<!doctype html>
+<html lang="en" class="embed">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL('/explorer/', Astro.site)} />
+    <title>Compute Governance Explorer · CalCompute Research Library</title>
+    <!-- The frame stays blank until its view has drawn (explore.ts and map.ts add .ready), so it never shows the page unstyled. -->
+    <style is:inline>html.embed body { opacity: 0 } html.embed.ready body { opacity: 1; transition: opacity .3s } @media (prefers-reduced-motion: reduce) { html.embed.ready body { transition: none } }</style>
+  </head>
+  <body>
+    <Explorer data={data} corrections />
+  </body>
+</html>

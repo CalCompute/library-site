@@ -1,7 +1,7 @@
-import raw from "./generated/explorer.json";
 import type { ApproachView, Dataset, Ent } from "./types";
 
-export const D = raw as unknown as Dataset;
+// The page hands the data over as JSON (Explorer.astro), built with the site.
+export const D = JSON.parse(document.getElementById("explorer-data")!.textContent!) as Dataset;
 
 export const LAYER_BY_ID = Object.fromEntries(D.layers.map((l) => [l.id, l]));
 export const LAYER_BY_ORDER = Object.fromEntries(D.layers.map((l) => [l.order, l]));
