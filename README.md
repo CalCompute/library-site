@@ -12,7 +12,7 @@ The website of the [CalCompute Research Library](https://github.com/CalCompute/l
 - `/stats.json` is the home page's counts (`src/pages/stats.json.ts`). CaliforniaCompute.org's Framework section reads it live, so `public/_headers` lets any origin fetch it.
 - **`/directory/` is the Landscape**, the library's research view of its directory pages: programs and resources, research projects and organizations, funding and policy, and research institutions, by region. Finding a program to use is a CalCompute service on CaliforniaCompute.org, the California Compute Directory at `/directory/` there (Nov. 10, 2026: services on the main site, research here). It reads `/directory.json` (`src/pages/directory.json.ts`) when it builds: the 69 programs and resources as plain text, with their sources' library addresses, and the region map. So a change to the directory page reaches that service at its next build. Its corrections post to this Worker's `/api/suggest`, like this site's.
 - The home page's Framework Report bar (`src/components/ReportProgress.astro`) fills from SB-53's signing (Sept. 29, 2025) to the report's due date (Jan. 1, 2027), with no label or dates, only its percent; the fill grows from empty once, when the bar comes into view (its shimmer went on Nov. 20, 2026: see Visual design). CaliforniaCompute.org shows the same bar, labelled.
-- **Forms.** *Suggest or correct* (`src/components/SuggestDialog.astro`) takes a source, a correction, data or a question; the newsletter sign-up (`src/components/NewsletterForm.astro`, in the footer) takes an email address and sends nothing yet. Both post to `/api/*` on this Worker (`src/worker.js`), which checks each post with Cloudflare Turnstile and stores it in the D1 database `calcompute-community` (`schema.sql`). CaliforniaCompute.org posts to the same endpoints; its copy of `src/lib/forms.js` must match it. A person reads every suggestion: `npm run submissions` prints the new ones, `npm run subscribers` the list, and `scripts/submissions.mjs` shows how to mark one read. Nothing a visitor sends changes the library by itself.
+- **Forms.** *Suggest or correct* (`src/components/SuggestDialog.astro`) takes a source, a correction, data or a question; the newsletter sign-up (`src/components/NewsletterForm.astro`, in the footer) takes an email address and sends nothing yet. Both post to `/api/*` on this Worker (`src/worker.js`), which checks each post with Cloudflare Turnstile and stores it in the D1 database `calcompute-community` (`schema.sql`). CaliforniaCompute.org posts to the same endpoints, and CaliforniaCompute.org's account request (`/access`) posts an email address to `/api/request`, stored in its own table; its copy of `src/lib/forms.js` must match it. A person reads every suggestion: `npm run submissions` prints the new ones, `npm run subscribers` the list, `npm run requests` the account requests, and `scripts/submissions.mjs` shows how to mark one read. Nothing a visitor sends changes the library by itself.
 - The home page's five counts, the calendar, and the hollow markers in the graph for the consortium's calls and messages come from `library-wiki/activity.json`, which the consortium's team publishes. It holds kinds, dates, element letters and counts only.
 
 ## Visual design
@@ -30,9 +30,10 @@ The `frontend-design` skill governs how the site looks (the maintainer's call, N
 - `.btn`, `.chip` and `.card` sit in Tailwind's components layer, so a utility class on them wins; no `!` patches.
 - A missing page gets `404.astro` (`not_found_handling` in `wrangler.jsonc`).
 - Check a change on the rendered page, at desktop and phone width.
-- `site/` (the team dashboard) mirrors these files and follows the same rules.
 
 ## Run it
+
+A coding agent starts at [`AGENTS.md`](AGENTS.md). You need Node 22 (`.node-version`), and macOS, Linux or WSL for the build.
 
 ```bash
 git clone https://github.com/CalCompute/library-wiki.git
@@ -58,7 +59,7 @@ Do these once, in this order, before the first push that carries `src/worker.js`
 
 1. Cloudflare dashboard → Turnstile → Add widget, Managed mode. Hostnames `californiacompute.org` (it covers `www.` and `research.`) and `californiacompute-org.pages.dev` (the main site's previews). Put its site key in `SITEKEY` in `src/lib/forms.js` here and in CaliforniaCompute.org's `site/src/lib/forms.js`.
 2. Workers & Pages → `calcompute-public-library` → Settings → Variables and Secrets → add the secret `TURNSTILE_SECRET` with the widget's secret key. Without it every post is refused.
-3. `npx wrangler d1 create calcompute-community`, put the `database_id` it prints in `wrangler.jsonc`, then `npx wrangler d1 execute calcompute-community --remote --file schema.sql`.
+3. `npx wrangler d1 create calcompute-community`, put the `database_id` it prints in `wrangler.jsonc`, then `npx wrangler d1 execute calcompute-community --remote --file schema.sql`. Run that last command again whenever `schema.sql` gains a table (every statement is `IF NOT EXISTS`), before the push that uses it.
 
 To run the forms locally: `npm run build`, `npx wrangler d1 execute calcompute-community --local --file schema.sql`, a `.dev.vars` file with `TURNSTILE_SECRET=1x0000000000000000000000000000000AA` (Turnstile's always-pass test secret), then `npx wrangler dev` (http://localhost:8787).
 

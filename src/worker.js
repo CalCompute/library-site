@@ -1,7 +1,8 @@
 // The Worker's code. The built site (dist/) is served as static assets; only /api/* reaches this script.
-// Two endpoints, both form posts from this site, the explorer and CaliforniaCompute.org:
+// Three endpoints, form posts from this site, the explorer and CaliforniaCompute.org:
 //   POST /api/subscribe  an email for the newsletter (nothing is sent yet)
 //   POST /api/suggest    a suggested source, a correction, data or a question
+//   POST /api/request    an email asking for an account (CaliforniaCompute.org's /access)
 // Each is checked by Cloudflare Turnstile (secret TURNSTILE_SECRET, set in the dashboard) and stored in D1 (binding DB,
 // schema.sql). A person reads every suggestion (npm run submissions); nothing here changes the library.
 // No imports: the tests load the two parsers below.
@@ -50,6 +51,7 @@ async function human(f, request, env) {
 
 const STORE = {
   '/api/subscribe': [subscriber, (db, r) => db.prepare('INSERT OR IGNORE INTO subscribers (email, source) VALUES (?, ?)').bind(r.email, r.source)],
+  '/api/request': [subscriber, (db, r) => db.prepare('INSERT OR IGNORE INTO account_requests (email, source) VALUES (?, ?)').bind(r.email, r.source)],
   '/api/suggest': [suggestion, (db, r) => db.prepare(
     'INSERT INTO suggestions (kind, about, link, what, element, name, email, institution, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
   ).bind(r.kind, r.about, r.link, r.what, r.element, r.name, r.email, r.institution, r.source)],

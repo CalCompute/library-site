@@ -10,7 +10,8 @@
     "covers": "node scripts/covers.mjs",
     "favicons": "node scripts/favicons.mjs",
     "submissions": "node scripts/submissions.mjs",
-    "subscribers": "node scripts/submissions.mjs subscribers"
+    "subscribers": "node scripts/submissions.mjs subscribers",
+    "requests": "node scripts/submissions.mjs requests"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.2",

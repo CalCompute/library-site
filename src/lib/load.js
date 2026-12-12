@@ -140,8 +140,8 @@ export async function load() {
   // Every page that shows a cover (Page.astro): each source page with a PDF, and each PDF's Markdown copy.
   const covers = new Map([...pdfByCopy].filter(([copy, pdf]) => copy && made({ src: coverOf(pdf) })).map(([copy, pdf]) => [copy, { src: coverOf(pdf), href: outsideUrl(pdf) }]));
   for (const p of pages) if (p.data.type === 'source' && coverFor(p.rel)) covers.set(p.rel, coverFor(p.rel));
-  // When the team surfaced a source (user, Nov. 6, 2026): its page's `created`, which the seed carried over from the
-  // research wiki, or the date its evidence file is named with when that is earlier (sources shared before that wiki began).
+  // When the team surfaced a source (user, Nov. 6, 2026): its page's `created`, or the date its evidence file is
+  // named with when that is earlier (sources from before the library began).
   const addedOf = (r) => [day(byRel.get(r).data.created), path.posix.basename(evidenceOf({ linksOut }, r) ?? '').match(/^\d{4}-\d\d-\d\d/)?.[0]].filter(Boolean).sort()[0] ?? '';
   // Its element letters, from its `elements` (a list or a comma string), for the shelf's labels and filter.
   const lettersOf = (r) => { const v = byRel.get(r).data.elements; return [...new Set((Array.isArray(v) ? v : String(v ?? '').split(','))

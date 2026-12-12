@@ -29,14 +29,23 @@ test('originals open outside this site: the public Drive or the publisher', () =
 });
 
 test('only rehosted originals are served', () => {
-  const originals = [...files].filter((f) => f.startsWith('raw/') && !f.endsWith('.md'));
+  const originals = [...files].filter((f) => f.startsWith('raw/') && !f.endsWith('.md') && !f.startsWith('raw/assets/'));
   assert.ok(originals.length > 0);
   for (const f of originals) assert.ok(rehosted(f), `not rehosted: ${f}`);
   assert.ok(rehosted('raw/legislative/anything.pdf'));
 });
 
+test('every entity image has a credit: its row in raw/assets/IMAGES.md, or its shared page', () => {
+  const list = readWiki('raw/assets/IMAGES.md');
+  const shown = new Set([...files].filter((f) => f.startsWith('wiki/entities/'))
+    .flatMap((f) => [...readWiki(f).matchAll(/^!\[[^\]]*\]\(\.\.\/\.\.\/(raw\/assets\/[^)]+)\)\n\n_(Photo|Logo): /gm)].map((m) => decodeURIComponent(m[1]))));
+  const images = [...files].filter((f) => f.startsWith('raw/assets/') && !f.endsWith('.md'));
+  assert.ok(images.length > 0);
+  for (const f of images) assert.ok(list.includes(`\`${f}\``) || shown.has(f), `no credit for ${f}`);
+});
+
 test('the library holds only its own material', () => {
-  const internal = /zulipchat\.com|raw\/(calls|zulip|email|meet|calendar|elements|ai|assets)\/|chat with the maintainer|\b(shared_by|shared_in|drive_folder):|Proposed (by|as):|Shared in:/i;
+  const internal = /zulipchat\.com|raw\/(calls|zulip|email|meet|calendar|elements|ai)\/|chat with the maintainer|\b(shared_by|shared_in|drive_folder):|Proposed (by|as):|Shared in:/i;
   for (const f of files) if (f.endsWith('.md')) assert.doesNotMatch(readWiki(f), internal, f);
 });
 
@@ -167,16 +176,19 @@ test('the GitHub view lists the repository as git sees it', async () => {
 
 test('the public repos never point outside themselves', () => {
   // library-wiki and this site are complete in themselves: no other wiki, notes, export or seed, and no team vocabulary.
-  const OUTSIDE = /private (wiki|notes|dashboard|site|graph|pages?|export)|research notes|research wiki|\.\.\/wiki\b|(^|[^-])wiki\/AGENTS|What may cross|seeded from|library_seed|the seed\b|wiki-reader|\brobot\b|outreach (target|stage)|\bROSTER\b|Source Leads|Research Targets|\bscrub/i;
+  // Sources use these words too ("UC AI Council roster", "Robot Autonomy", "short research notes"): ROSTER matches in capitals only.
+  const OUTSIDE = /private (wiki|notes|dashboard|site|graph|pages?|export)|(the|our) research notes|research wiki|\.\.\/wiki\b|(^|[^-])wiki\/AGENTS|What may cross|seeded from|library_seed|the seed\b|wiki-reader|\bthe robot\b|outreach (target|stage)|Source Leads|Research Targets|\bscrub/i;
+  const ROSTER = /\bROSTER\b/;
+  const outside = (text, name) => { assert.doesNotMatch(text, OUTSIDE, name); assert.doesNotMatch(text, ROSTER, name); };
   const own = [...files].filter((f) => f.endsWith('.md') && !f.startsWith('raw/') || /^raw\/[^/]+\/README\.md$/.test(f));
-  for (const f of ['AGENTS.md', 'README.md', ...own]) assert.doesNotMatch(readWiki(f), OUTSIDE, `library-wiki/${f}`);
+  for (const f of ['AGENTS.md', 'README.md', ...own]) outside(readWiki(f), `library-wiki/${f}`);
   const skills = fs.readdirSync(path.join(WIKI, '.agents/skills')).map((d) => `.agents/skills/${d}/SKILL.md`);
-  for (const f of skills) assert.doesNotMatch(readWiki(f), OUTSIDE, `library-wiki/${f}`);
+  for (const f of skills) outside(readWiki(f), `library-wiki/${f}`);
   const site = path.resolve('.');
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-  const mine = [...walk(path.join(site, 'src')), path.join(site, 'README.md'), path.join(site, 'astro.config.mjs')]
+  const mine = [...walk(path.join(site, 'src')), path.join(site, 'README.md'), path.join(site, 'AGENTS.md'), path.join(site, 'astro.config.mjs')]
     .filter((f) => /\.(astro|js|jsx|ts|mjs|css|md)$/.test(f) && !f.endsWith('wiki.test.js'));
-  for (const f of mine) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), OUTSIDE, path.relative(site, f));
+  for (const f of mine) outside(fs.readFileSync(f, 'utf8'), path.relative(site, f));
 });
 
 test('folder guides are not pages', () => {

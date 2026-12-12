@@ -6,10 +6,10 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import remarkWiki from './src/lib/remark-wiki.mjs';
+import { WIKI } from './src/lib/wiki.js';
 
 // An ingest renames and deletes files under ../library-wiki. wiki.js keeps the list it read at load, so a removed file
 // fails every page until the module reloads. Touching wiki.js reloads it and all that import it, as saving it would.
-const WIKI = path.resolve(process.env.WIKI_DIR || '../library-wiki');
 const wikiReload = () => ({
   name: 'wiki-reload',
   apply: 'serve',

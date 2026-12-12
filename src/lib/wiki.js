@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-export const WIKI = path.resolve(process.env.WIKI_DIR || path.join(process.cwd(), '..', 'library-wiki'));
+export const WIKI = path.resolve(process.env.WIKI_DIR || '../library-wiki');
+if (!fs.existsSync(path.join(WIKI, 'wiki/index.md'))) throw new Error(`No library at ${WIKI}. This site has no content of its own. Clone the library beside this folder:\n  git clone https://github.com/CalCompute/library-wiki.git ../library-wiki`);
 export const TREES = ['wiki', 'raw'];
 export const META = { 'AGENTS.md': '/how-it-works/#agents-md', 'README.md': '/how-it-works/#readme-md' };
 

@@ -9,8 +9,12 @@ import sharp from 'sharp';
 import { WIKI, files, idOf, coverOf, remoteCoverOf, remotePdfSources } from '../src/lib/wiki.js';
 
 const jobs = [...files].filter((f) => /\.pdf$/i.test(f)).map((f) => ({ pdf: path.join(WIKI, f), out: coverOf(f) }));
+// A PDF the library was handed (Suggestions.md, "file:") is read from .cache/handoff/: some hosts refuse scripts.
+const handed = new Map([...fs.readFileSync(path.join(WIKI, 'wiki/analyses/Suggestions.md'), 'utf8')
+  .matchAll(/: (https?:\/\/\S+) \|[^\n]*?\bfile: ([^|;\n]+?\.pdf) \|/g)].map((m) => [m[1], path.join(WIKI, '.cache', 'handoff', m[2])]));
 for (const s of remotePdfSources()) {
-  const pdf = path.join(WIKI, '.cache', 'pdf', `${idOf(s.rel).split('/').pop()}.pdf`);
+  const h = handed.get(s.url);
+  const pdf = h && fs.existsSync(h) ? h : path.join(WIKI, '.cache', 'pdf', `${idOf(s.rel).split('/').pop()}.pdf`);
   if (!fs.existsSync(pdf)) {
     try {
       const res = await fetch(s.url, { redirect: 'follow' });
