@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { resolveHref, routeOf, flagsIn, pyconst, readWiki, readJson, files, rehosted, WIKI, profileLinks, rendersHere, linkOutToDrive, driveHref, coverOf, remoteCoverOf, remotePdfSources } from './wiki.js';
+import { resolveHref, routeOf, flagsIn, pyconst, readWiki, readJson, files, rehosted, WIKI, profileLinks, rendersHere, linkOutToDrive, driveHref, coverOf, remoteCoverOf, remotePdfSources, tooLarge, MAX_CELLS } from './wiki.js';
 import { parseHash, toHash } from './hash.js';
 import { subscriber, suggestion } from '../worker.js';
 
@@ -15,6 +15,7 @@ test('links resolve to site routes', () => {
   assert.equal(resolveHref('wiki/index.md', '../AGENTS.md').route, '/how-it-works/#agents-md');
   assert.equal(resolveHref('AGENTS.md', '.agents/skills/ingest/SKILL.md').route, '/how-it-works/#skill-ingest');
   assert.equal(resolveHref('AGENTS.md', '.agents/skills/').route, '/how-it-works/#skills');
+  assert.equal(resolveHref('AGENTS.md', '.agents/skills/ingest/page-formats.md').route, '/how-it-works/#skill-ingest-formats');
   assert.equal(resolveHref(from, '../../bin/grab.py').route, null); // outside the mirror: shown, not dropped
   assert.ok(resolveHref('raw/shared/x.md', '/about').foreign);
   assert.ok(resolveHref(from, 'https://example.org').external);
@@ -272,3 +273,12 @@ test('directory records read the Operator column, and an empty one when a table 
   assert.notEqual(b.fields[0]?.[0], 'Who runs it');
 });
 
+test('a raw copy too large for the parser is found by its table cells or its longest line', () => {
+  const table = (rows, cols) => ['| ' + Array(cols).fill('h').join(' | ') + ' |', '| ' + Array(cols).fill('---').join(' | ') + ' |',
+    ...Array.from({ length: rows }, () => '| ' + Array(cols).fill('1').join(' | ') + ' |')].join('\n');
+  assert.equal(tooLarge(table(1000, 10)), null); // 10,000 cells: parsed as usual
+  const big = tooLarge(table(MAX_CELLS / 10 + 1, 10));
+  assert.ok(big && big.cells > MAX_CELLS && big.rows === MAX_CELLS / 10 + 2); // the header row counts, the --- row does not
+  assert.ok(tooLarge('---\nurl: x\n---\n' + '{"a":1,'.repeat(200_000))); // one 1.4-million-character line
+  assert.equal(tooLarge('A paragraph.\n\n| a | b |\n| --- | --- |\n| 1 | 2 |'), null);
+});

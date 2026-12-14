@@ -36,8 +36,8 @@ export function routeOf(rel) {
   // A raw/ folder guide is a note for the repository's keepers: shown in the GitHub view, never a page here.
   if (/^raw\/(.+\/)?README\.md$/.test(rel)) return null;
   // The skills render on How it works, one section each.
-  const skill = rel.match(/^\.agents\/skills(?:\/([^/]+)(?:\/SKILL\.md)?)?$/);
-  if (skill) return skill[1] ? `/how-it-works/#skill-${skill[1]}` : '/how-it-works/#skills';
+  const skill = rel.match(/^\.agents\/skills(?:\/([^/]+)(?:\/(SKILL|page-formats)\.md)?)?$/);
+  if (skill) return skill[1] ? `/how-it-works/#skill-${skill[1]}${skill[2] === 'page-formats' ? '-formats' : ''}` : '/how-it-works/#skills';
   const tree = rel.split('/')[0];
   if (!TREES.includes(tree)) return null;
   if (dirs.has(rel)) return rel === tree ? `/${tree}/` : `/${tree}/${idOf(rel)}/`;
@@ -324,3 +324,24 @@ export const remotePdfSources = () => [...files].filter((f) => f.startsWith('wik
   const url = fm.match(/^url:\s*"?([^"\n]+?)"?\s*$/m)?.[1];
   return /^rehost: no$/m.test(fm) && /\.pdf(\?|$)/i.test(url ?? '') ? [{ rel, url }] : [];
 });
+
+// ---- raw copies too large to parse ----
+// A raw Markdown copy that is one very large table (a spreadsheet or data file) or holds one enormous line (a JSON
+// feed) costs the Markdown parser gigabytes, or overflows its stack. Measured Dec. 13, 2026, one file alone: 81,000
+// table cells took 1 GB, 246,000 took 0.8 GB and 3 minutes, 419,000 took 2.2 GB and 6 minutes, 1.07 million ran
+// out of 6 GB; one table of 90,000 cells overflowed the stack; a 4.4-million-character line hangs. Tables of
+// about 34,000 cells parse in under 0.5 GB. content.config.ts leaves such a copy out of the parse; its page keeps the frontmatter and a note.
+// The limits are fixed from the files of Dec. 2026: lower them if a build runs short of memory again.
+export const MAX_CELLS = 50_000;
+export const MAX_LINE = 1_000_000;
+export function tooLarge(text) {
+  let rows = 0, cells = 0, line = 0;
+  for (const l of text.split('\n')) {
+    line = Math.max(line, l.length);
+    if (l.startsWith('|') && !/^\|[\s:|-]+$/.test(l)) { rows++; cells += l.split('|').length - 2; }
+  }
+  return cells > MAX_CELLS || line > MAX_LINE ? { rows, cells, line } : null;
+}
+// Smaller files cannot reach either limit: a table cell takes at least three characters.
+export const tooLargeFiles = () => [...files].filter((f) => /^raw\/.+\.md$/.test(f) && fs.statSync(path.join(WIKI, f)).size > 256 * 1024)
+  .filter((f) => tooLarge(fs.readFileSync(path.join(WIKI, f), 'utf8')));

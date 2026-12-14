@@ -6,8 +6,10 @@ import { load } from '../lib/load.js';
 const m = await load();
 const byId = (id) => m.meta.find((e) => e.id === id);
 const Agents = byId('agents') ? (await render(byId('agents'))).Content : null;
+const formats = Object.fromEntries(await Promise.all(m.meta.filter((e) => /skills\/[^/]+\/page-formats$/.test(e.id))
+  .map(async (e) => [e.id.split('/').at(-2), (await render(e)).Content])));
 const skills = await Promise.all(m.meta.filter((e) => /skills\/[^/]+\/skill$/.test(e.id)).sort((a, b) => a.id.localeCompare(b.id))
-  .map(async (e) => ({ name: e.id.split('/').at(-2), title: e.data.name, description: e.data.description, Content: (await render(e)).Content })));
+  .map(async (e) => ({ name: e.id.split('/').at(-2), title: e.data.name, description: e.data.description, Content: (await render(e)).Content, Formats: formats[e.id.split('/').at(-2)] })));
 const recent = m.status.entries.slice(-10).reverse();
 ---
 <Layout title="How it works">
@@ -18,7 +20,7 @@ const recent = m.status.entries.slice(-10).reverse();
     <ol>
       <li><strong>Original documents</strong> in <a href="/raw/"><code>raw/</code></a>. Nobody changes them. Only government documents and open-licensed files are kept; other sources link to their publisher.</li>
       <li><strong>Pages</strong> in <code>wiki/</code>: one page per source, a reading list per element, publishers and members, and answers to visitors' questions. An agent writes them and keeps them current; a person checks each change.</li>
-      <li><strong>One schema</strong>, <code>AGENTS.md</code>, below. It holds every rule. Each operation is a skill, a step list that any coding agent or a person can follow.</li>
+      <li><strong>One schema</strong>, <code>AGENTS.md</code>, below. It holds the rules, and the ingest skill holds the page formats. Each operation is a skill, a step list that any coding agent or a person can follow.</li>
     </ol>
     <p>The consortium's own calls and messages are not public. The graph shows each one as a hollow marker with its kind and date, connected to the reading lists and pages it relates to. The markers come from <code>activity.json</code>, which the consortium's team publishes. It holds dates and counts only.</p>
     <p>This site turns the files in <a href="https://github.com/CalCompute/library-wiki" target="_blank" rel="noopener">CalCompute/library-wiki</a> into web pages on every push, with the graph, search and the Drive browser.</p>
@@ -47,6 +49,10 @@ const recent = m.status.entries.slice(-10).reverse();
       <section id={`skill-${s.name}`} class="mb-10 scroll-mt-20">
         <p class="text-sm text-gray-500 mb-2"><code>.agents/skills/{s.name}/SKILL.md</code> · {s.description}</p>
         <article class="article-prose max-w-3xl"><s.Content /></article>
+        {s.Formats && <section id={`skill-${s.name}-formats`} class="mt-8 scroll-mt-20">
+          <p class="text-sm text-gray-500 mb-2"><code>.agents/skills/{s.name}/page-formats.md</code> · the sections and rules of each kind of page</p>
+          <article class="article-prose max-w-3xl"><s.Formats /></article>
+        </section>}
       </section>
     ))}
   </section>

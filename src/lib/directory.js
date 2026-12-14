@@ -1,6 +1,6 @@
 // The California Compute Directory's records, read from the library's directory page and its federal and state
 // programs page as written (../library-wiki). The directory page and the home page's section both use them.
-// A cell may hold several values, separated by "; " (library-wiki AGENTS.md, Directory page).
+// A cell may hold several values, separated by "; " (library-wiki .agents/skills/ingest/page-formats.md, Directory page).
 import { parseTable, inline, plain, slugSeg, resolveHref, LINK_RE } from './wiki.js';
 import { markForEntity } from './brand.js';
 
