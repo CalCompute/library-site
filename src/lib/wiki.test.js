@@ -178,9 +178,12 @@ test('the GitHub view lists the repository as git sees it', async () => {
 test('the public repos never point outside themselves', () => {
   // library-wiki and this site are complete in themselves: no other wiki, notes, export or seed, and no team vocabulary.
   // Sources use these words too ("UC AI Council roster", "Robot Autonomy", "short research notes"): ROSTER matches in capitals only.
-  const OUTSIDE = /private (wiki|notes|dashboard|site|graph|pages?|export)|(the|our) research notes|research wiki|\.\.\/wiki\b|(^|[^-])wiki\/AGENTS|What may cross|seeded from|library_seed|the seed\b|wiki-reader|\bthe robot\b|outreach (target|stage)|Source Leads|Research Targets|\bscrub/i;
-  const ROSTER = /\bROSTER\b/;
-  const outside = (text, name) => { assert.doesNotMatch(text, OUTSIDE, name); assert.doesNotMatch(text, ROSTER, name); };
+  // "the robot" and "the seed" match in lower case only, as in bin/drive_push.py (Dec. 20, 2026): "Shakey the Robot" and
+  // "The seed grant" are subject matter.
+  const OUTSIDE = /private (wiki|notes|dashboard|site|graph|pages?|export)|(the|our) research notes|research wiki|\.\.\/wiki\b|(^|[^-])wiki\/AGENTS|What may cross|seeded from|library_seed|wiki-reader|outreach (target|stage)|Source Leads|Research Targets|\bscrub/i;
+  const ROSTER = /\bROSTER\b|\b[Tt]he robot\b|\bthe seed\b/;
+  const QUOTED = /"[^"]*"|\u201c[^\u201d]*\u201d/g; // quoted text passes, as in bin/drive_push.py
+  const outside = (text, name) => { assert.doesNotMatch(text, OUTSIDE, name); assert.doesNotMatch(text.replace(QUOTED, ''), ROSTER, name); };
   const own = [...files].filter((f) => f.endsWith('.md') && !f.startsWith('raw/') || /^raw\/[^/]+\/README\.md$/.test(f));
   for (const f of ['AGENTS.md', 'README.md', ...own]) outside(readWiki(f), `library-wiki/${f}`);
   const skills = fs.readdirSync(path.join(WIKI, '.agents/skills')).map((d) => `.agents/skills/${d}/SKILL.md`);
@@ -226,7 +229,7 @@ test('the research institutions view: every row a record with a designation, a r
   const rel = 'wiki/directories/California research institutions.md';
   const m = { byRel: new Map([[rel, { rel, body: fs.readFileSync(path.join(WIKI, rel), 'utf8') }]]) };
   const recs = institutionRecords(m, map);
-  assert.equal(recs.length, 57);
+  assert.equal(recs.length, 58); // Sandia National Laboratories joined Dec. 20, 2026
   for (const r of recs) {
     assert.ok(DESIGNATIONS.includes(r.kind), `${r.name}: ${r.kind}`);
     assert.ok(r.regions.length, `${r.name} has no region`);
@@ -281,4 +284,23 @@ test('a raw copy too large for the parser is found by its table cells or its lon
   assert.ok(big && big.cells > MAX_CELLS && big.rows === MAX_CELLS / 10 + 2); // the header row counts, the --- row does not
   assert.ok(tooLarge('---\nurl: x\n---\n' + '{"a":1,'.repeat(200_000))); // one 1.4-million-character line
   assert.equal(tooLarge('A paragraph.\n\n| a | b |\n| --- | --- |\n| 1 | 2 |'), null);
+});
+
+test('timeline records: one for each row, a known kind, a date in order, a title and a source', async () => {
+  const { timelineRecords, yearOf, whenOf, TIMELINE_KINDS } = await import('./directory.js');
+  assert.equal(yearOf('1974'), 1974.5);
+  assert.equal(yearOf('1989-06'), 1989 + 5.5 / 12);
+  assert.ok(Math.abs(yearOf('1985-11-14') - (1985 + (10 + 13.5 / 30) / 12)) < 1e-9);
+  assert.deepEqual(['1974', '1969-09', '1985-11-14'].map(whenOf), ['1974', 'September 1969', 'Nov. 14, 1985']);
+  const rel = 'wiki/directories/California public computing timeline.md';
+  const body = fs.readFileSync(path.join(WIKI, rel), 'utf8');
+  const recs = timelineRecords({ byRel: new Map([[rel, { rel, body }]]) });
+  assert.equal(recs.length, body.split('\n').filter((l) => /^\| \d{4}/.test(l)).length);
+  assert.equal(new Set(recs.map((r) => r.id)).size, recs.length, 'two events share an id');
+  recs.reduce((a, b) => (assert.ok(a.date <= b.date, `${a.date} before ${b.date}`), b));
+  for (const r of recs) {
+    assert.ok(TIMELINE_KINDS.includes(r.kind), `${r.date}: ${r.kind}`);
+    assert.ok(r.title && r.title.split(' ').length <= 8, `${r.date}: ${r.title}`);
+    assert.ok(r.sources.length, `${r.date} has no source in the library`);
+  }
 });

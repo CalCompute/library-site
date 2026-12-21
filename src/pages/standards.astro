@@ -1,0 +1,209 @@
+---
+// CalCompute's research standards, posted the way the institutions they come from post theirs: a summary first
+// (Berkeley Lab), one heading per standard (RAND), the AI disclosure in UC Berkeley's five parts, review questions
+// from CCST. Each standard ends with a Basis line that links its entries in References, so the page cites as it asks.
+import Layout from '../layouts/Layout.astro';
+import WikiToc from '../components/WikiToc.astro';
+
+const refs = [
+  ['California', [
+    ['ccst', 'CCST', 'California Council on Science and Technology. "Peer Review."', 'https://ccst.us/study-process/peer-review/'],
+    ['ucb-lib', 'UC Berkeley Library', 'UC Berkeley Library. "Evaluating Resources." Research guide.', 'https://guides.lib.berkeley.edu/evaluating-resources'],
+    ['ucb-vcr', 'UC Berkeley research office', 'UC Berkeley Office of the Vice Chancellor for Research. "Key Points from the New Federal Guidance on Generative AI."', 'https://vcresearch.berkeley.edu/key-points-new-federal-guidance-generative-ai'],
+    ['ucsd', 'UC San Diego', 'UC San Diego Academic Senate. "Guidelines for the Use of Generative AI in Research at UC San Diego." Oct. 27, 2025.', 'https://senate.ucsd.edu/media/741013/sawg-on-impact-of-genai-in-research-final-report-10-27-25.pdf'],
+    ['uc-senate', 'UC Academic Senate', 'University of California Academic Senate. "Academic Senate AI Workgroup Report and Recommendations." Dec. 10, 2025.', 'https://senate.universityofcalifornia.edu/_files/reports/council-chair-to-senate-divisions-senate-ai-workgroup-report.pdf'],
+    ['lbnl', 'Berkeley Lab', 'Lawrence Berkeley National Laboratory, Research Compliance Office. "Generative AI Tools in Research."', 'https://rco.lbl.gov/research-integrity-and-research-ethics/generative-ai-tools-in-research/'],
+    ['lbnl-it', 'Berkeley Lab IT Policy', 'Lawrence Berkeley National Laboratory, IT Policy. "Guidance on Using Generative AI tools."', 'https://it.lbl.gov/itpolicy/policy/guidance-on-using-generative-ai-tools/'],
+    ['csu', 'CSU', 'California State University. "Guidelines for Safe and Responsible Use of Generative AI Tools."', 'https://genai.calstate.edu/guidelines-safe-and-responsible-use-generative-ai-tools'],
+    ['caltech', 'Caltech', 'Caltech Information Management Systems and Services. "Generative AI at Caltech."', 'https://www.imss.caltech.edu/services/ai'],
+    ['stanford', 'Stanford', 'Stanford University, Office of the Provost. "Report of the AI at Stanford Advisory Committee." Jan. 9, 2025.', 'https://provost.stanford.edu/sites/g/files/sbiybj29391/files/media/file/ai-at-stanford-report.pdf'],
+    ['usc', 'USC', 'University of Southern California. "Artificial Intelligence General Policy." Issued Jan. 9, 2026.', 'https://policy.usc.edu/generative-ai-general-policy/'],
+  ]],
+  ['Federal', [
+    ['doe-genai', 'DOE generative AI reference guide', 'U.S. Department of Energy, Office of the Chief Information Officer. "Department of Energy Generative Artificial Intelligence Reference Guide, Version 2." June 2024.', 'https://www.energy.gov/cio/department-energy-generative-artificial-intelligence-reference-guide'],
+    ['doe-p2031', 'DOE P 203.1', 'U.S. Department of Energy. DOE P 203.1, "Use of Generative Artificial Intelligence." Dec. 29, 2025.', 'https://www.energy.gov/documents/doe-p-2031-use-generative-ai'],
+    ['doe-o2411', 'DOE O 241.1D', 'U.S. Department of Energy. DOE O 241.1D, "Scientific and Technical Information Management." Aug. 5, 2026.', 'https://www.energy.gov/documents/doe-o-241-1-dscientific-and-technical-information-management2026-07-23pdf'],
+    ['doe-o4112', 'DOE O 411.2A', 'U.S. Department of Energy. DOE O 411.2A, "Scientific Integrity." Aug. 5, 2026.', 'https://www.energy.gov/documents/doe-o-411-2-ascientific-integrity2026-07-23pdf'],
+    ['doe-iq', 'DOE information quality guidelines', 'U.S. Department of Energy. "Information Quality Guidelines."', 'https://www.energy.gov/cio/department-energy-information-quality-guidelines'],
+    ['nih-17050', 'NIH NOT-OD-17-050', 'National Institutes of Health. "Reporting Preprints and Other Interim Research Products." NOT-OD-17-050, Mar. 24, 2017.', 'https://grants.nih.gov/grants/guide/notice-files/NOT-OD-17-050.html'],
+    ['nih-23149', 'NIH NOT-OD-23-149', 'National Institutes of Health. "The Use of Generative Artificial Intelligence Technologies is Prohibited for the NIH Peer Review Process." NOT-OD-23-149, June 23, 2023.', 'https://grants.nih.gov/grants/guide/notice-files/NOT-OD-23-149.html'],
+    ['nih-25132', 'NIH NOT-OD-25-132', 'National Institutes of Health. "Supporting Fairness and Originality in NIH Research Applications." NOT-OD-25-132, July 17, 2025.', 'https://grants.nih.gov/grants/guide/notice-files/NOT-OD-25-132.html'],
+    ['nsf', 'NSF', 'National Science Foundation. "Notice to Research Community: Use of Generative Artificial Intelligence Technology in the NSF Merit Review Process." Dec. 14, 2023.', 'https://www.nsf.gov/news/notice-to-the-research-community-on-ai'],
+    ['ori', 'Office of Research Integrity', 'U.S. Department of Health and Human Services, Office of Research Integrity. "Guidance for Public Health Service Policies on Research Misconduct, 42 CFR Part 93 (2024): Generative Artificial Intelligence." Aug. 2026.', 'https://ori.hhs.gov/sites/default/files/2026-08/ORI%20Generative%20Artificial%20Intelligence%20Guidance_final.pdf'],
+  ]],
+  ['Other', [
+    ['icmje', 'ICMJE', 'International Committee of Medical Journal Editors. "Preparing a Manuscript for Submission to a Medical Journal." Recommendations.', 'https://www.icmje.org/recommendations/browse/manuscript-preparation/preparing-for-submission.html'],
+    ['icmje-auth', 'ICMJE authorship', 'International Committee of Medical Journal Editors. "Defining the Role of Authors and Contributors." Recommendations.', 'https://www.icmje.org/recommendations/browse/roles-and-responsibilities/defining-the-role-of-authors-and-contributors.html'],
+    ['niso', 'NISO Z39.18', 'National Information Standards Organization. ANSI/NISO Z39.18-2005 (R2010), "Scientific and Technical Reports: Preparation, Presentation, and Preservation."', 'https://www.niso.org/publications/z39.18-2005-r2010'],
+    ['rand', 'RAND', 'RAND Corporation. "Standards for High-Quality and Objective Research and Analysis." 2022.', 'https://www.rand.org/about/standards.html'],
+  ]],
+  ['Industry', [
+    ['openai-agents', 'OpenAI, governing agents', 'Shavit, Yonadav, Sandhini Agarwal, Miles Brundage and others. "Practices for Governing Agentic AI Systems." White paper, OpenAI, Dec. 14, 2023.', 'https://cdn.openai.com/papers/practices-for-governing-agentic-ai-systems.pdf'],
+    ['openai-hallucinate', 'OpenAI, hallucination', 'Kalai, Adam Tauman, Ofir Nachum, Santosh S. Vempala and Edwin Zhang. "Why Language Models Hallucinate." arXiv:2509.04664, Sept. 4, 2025. Preprint, not peer reviewed.', 'https://arxiv.org/abs/2509.04664'],
+    ['anthropic-agents', 'Anthropic, agent framework', 'Anthropic. "Our Framework for Developing Safe and Trustworthy Agents." Aug. 4, 2025.', 'https://www.anthropic.com/news/our-framework-for-developing-safe-and-trustworthy-agents'],
+    ['anthropic-research', 'Anthropic, research system', 'Anthropic. "How We Built Our Multi-Agent Research System." June 13, 2025.', 'https://www.anthropic.com/research/multi-agent-research-system'],
+    ['anthropic-reasoning', 'Anthropic, reasoning', 'Chen, Yanda, Joe Benton, Ansh Radhakrishnan and others. "Reasoning Models Don\'t Always Say What They Think." arXiv:2505.05410, May 8, 2025. Preprint, not peer reviewed.', 'https://arxiv.org/abs/2505.05410'],
+    ['google-agents', 'Google, secure agents', 'Díaz, Santiago, Christoph Kern and Kara Olive. "Google\'s Approach for Secure AI Agents: An Introduction." Google, May 2025.', 'https://services.google.com/fh/files/misc/googles_approach_for_secure_ai_agents.pdf'],
+    ['meta-two', 'Meta, Rule of Two', 'Meta. "Agents Rule of Two: A Practical Approach to AI Agent Security." Oct. 31, 2025.', 'https://ai.meta.com/blog/practical-ai-agent-security/'],
+    ['microsoft-thinking', 'Microsoft Research', 'Lee, Hao-Ping (Hank), Advait Sarkar, Lev Tankelevitch and others. "The Impact of Generative AI on Critical Thinking: Self-Reported Reductions in Cognitive Effort and Confidence Effects From a Survey of Knowledge Workers." CHI \'25, Association for Computing Machinery, 2025. doi:10.1145/3706598.3713778.', 'https://doi.org/10.1145/3706598.3713778'],
+  ]],
+] as const;
+const short = Object.fromEntries(refs.flatMap(([, list]) => list.map(([id, s]) => [id, s])));
+
+const summary = [
+  'Researchers answer for their work and for each AI agent they run. An AI tool is never an author and never a source.',
+  'Researchers evaluate every source, label it and cite the original.',
+  'Every report states its method, its support and its limits.',
+  'A person who did not write a report reviews it before release.',
+  'Researchers disclose every use of AI, check its output and log it.',
+];
+
+// depth 2 is a standard; depth 3 is a part of the one above it. html is trusted copy written here.
+const sections = [
+  { id: 'responsibility', depth: 2, title: 'Responsibility and authorship', basis: ['lbnl', 'stanford', 'icmje-auth'], html: `
+    <p>The people who research and write a report answer for all of it. Each report names them, with their affiliations. Only a person can be an author.</p>` },
+  { id: 'sources', depth: 2, title: 'Sources', basis: ['ucb-lib', 'rand', 'icmje', 'nih-17050'], html: `
+    <p>CalCompute keeps out no kind of public source. Researchers ask three questions of each one: was it peer reviewed, was it self-published and does the author or publisher gain from it. Each source then gets a label.</p>
+    <table><thead><tr><th>Label</th><th>What it is</th></tr></thead><tbody>
+      <tr><td>Primary</td><td>A statute, a government record or dataset, or a body's own document about its own work</td></tr>
+      <tr><td>Peer-reviewed</td><td>A paper in a reviewed journal or conference</td></tr>
+      <tr><td>Institutional</td><td>A report from a research institution, agency or university</td></tr>
+      <tr><td>Preprint</td><td>A paper posted before peer review</td></tr>
+      <tr><td>Corporate</td><td>A company's own material</td></tr>
+      <tr><td>Trade</td><td>The press and trade publications</td></tr>
+    </tbody></table>
+    <p>A company's page, a body's account of itself, an estimate, a news story or a preprint is used with attribution. The sentence that uses it names the source, as in "the company says." A preprint is labeled "not peer reviewed." When a journal or conference has published it, researchers cite that version.</p>
+    <p>Researchers use the original. When a source reports a fact from another document, they find that document and cite it. A fact that only a person can give is used only when the person confirms it in writing.</p>` },
+  { id: 'citations', depth: 2, title: 'Citations', basis: ['niso', 'doe-o2411', 'icmje'], html: `
+    <p>Every citation gives the author, title, publisher, date and the address of the publisher's own record. It gives the DOI or other persistent identifier when there is one. Quotations are word for word. Researchers cite only what they have read.</p>` },
+  { id: 'evidence', depth: 2, title: 'Evidence and limits', basis: ['ccst', 'doe-iq', 'rand'], html: `
+    <p>A conclusion rests on data that the work shows. The work states the uncertainty in that data. When two sources disagree, the work reports both. Each source record states its limits: what the source does not cover, how it was made and where it may be wrong.</p>` },
+  { id: 'method', depth: 2, title: 'Method statement', basis: ['rand', 'niso'], html: `
+    <p>Every report states its purpose, its researchers and writers, its method, its sources, its review, its support and its limits.</p>` },
+  { id: 'records', depth: 2, title: 'Records', basis: ['niso', 'lbnl'], html: `
+    <p>CalCompute keeps a dated copy of each source as it was fetched, and nobody changes it. A table built from public data has a script, a stated method and a check. Researchers log each step of data processing so that another person can repeat the work.</p>` },
+  { id: 'review', depth: 2, title: 'Review', basis: ['ccst', 'doe-o4112', 'microsoft-thinking'], html: `
+    <p>A person who did not write a report reviews it before release. The reviewer asks six questions:</p>
+    <ol>
+      <li>Is the text clear and short?</li>
+      <li>Do the arguments and conclusions rest on adequate data, properly represented?</li>
+      <li>Does the text state the uncertainties in the data?</li>
+      <li>Does it handle policy matters objectively?</li>
+      <li>Does it show bias?</li>
+      <li>Is it complete and fair, and does it answer its charge?</li>
+    </ol>
+    <p>The writers answer each comment in writing. The lead of the work signs off. A report says who reviewed it, and says so when no outside expert did.</p>` },
+  { id: 'conflicts', depth: 2, title: 'Conflicts of interest', basis: ['ccst', 'rand'], html: `
+    <p>Researchers, writers and reviewers state any financial or personal interest in the subject of their work. The report's method statement names each one.</p>` },
+  { id: 'ai', depth: 2, title: 'Use of AI', basis: [], html: `
+    <p>These rules cover generative AI tools in research and in writing.</p>` },
+  { id: 'ai-responsibility', depth: 3, title: 'Responsibility', basis: ['lbnl', 'stanford', 'usc', 'icmje-auth', 'icmje'], html: `
+    <p>Researchers answer for all of their work, including any part that an AI tool helped with. An AI tool is never listed as an author. Its output is never cited as a source.</p>` },
+  { id: 'ai-material', depth: 3, title: 'Non-public material', basis: ['lbnl', 'lbnl-it', 'ucsd', 'nsf', 'ucb-vcr', 'doe-genai'], html: `
+    <p>Confidential, personal and unpublished material goes only into a tool that an agreement covers. The researcher also needs the right to use that material, in any tool.</p>` },
+  { id: 'ai-verification', depth: 3, title: 'Verification', basis: ['ucsd', 'doe-p2031', 'doe-genai', 'csu', 'ucb-vcr'], html: `
+    <p>AI output can state as fact what is false, and it can invent references. A person checks every fact, quotation, citation and number from an AI tool against the original source before the work uses it.</p>` },
+  { id: 'ai-agents', depth: 3, title: 'Agents', basis: ['openai-agents', 'anthropic-agents', 'google-agents', 'meta-two', 'anthropic-research', 'openai-hallucinate'], html: `
+    <p>An AI agent is a tool that searches, reads, chooses sources or takes actions on its own.</p>
+    <ul>
+      <li>A named person answers for each agent. That person approves anything the agent publishes, sends or changes outside the research record.</li>
+      <li>An agent treats what it reads as material, never as instructions. It does not follow text inside a source that tells it what to do.</li>
+      <li>People check the sources an agent chose as well as the facts it reports. Agents tend to pick highly ranked pages over authoritative ones.</li>
+      <li>An agent marks what it could not find or check. It never fills a gap with a guess.</li>
+    </ul>` },
+  { id: 'ai-disclosure', depth: 3, title: 'Disclosure', basis: ['ucb-vcr', 'lbnl', 'ucsd', 'caltech', 'ori', 'nsf', 'uc-senate', 'doe-genai'], disclosure: true, html: `
+    <p>A report's method statement discloses each use of AI in the research and the writing. The disclosure has five parts.</p>` },
+  { id: 'ai-figures', depth: 3, title: 'Figures and images', basis: ['lbnl'], html: `
+    <p>A research figure or image made with AI is used only when the work needs it. Its caption says that AI made it.</p>` },
+  { id: 'ai-review', depth: 3, title: 'Review', basis: ['nih-23149', 'lbnl', 'nsf', 'nih-25132'], html: `
+    <p>A model's check never replaces a person's review. A researcher who receives unpublished work in confidence for review puts none of it into an AI tool.</p>` },
+  { id: 'ai-records', depth: 3, title: 'Records', basis: ['lbnl', 'google-agents', 'anthropic-reasoning'], html: `
+    <p>Researchers log what each AI tool and agent did: the sources it read, the pages it wrote and the tools and models it used. Another person can then repeat the work. A model's account of its own reasoning does not replace this log.</p>` },
+  { id: 'corrections', depth: 2, title: 'Corrections', basis: ['doe-iq'], html: `
+    <p>CalCompute corrects an error found after publication. Anyone can report one with the <a href="#suggest">Suggest or correct</a> form on this site.</p>` },
+];
+
+const disclosure = [
+  ['Tool', 'The platform, the model version and the dates of use'],
+  ['Where', 'The sections, figures, data or code'],
+  ['Purpose', 'What the tool did'],
+  ['Verification', 'A statement that people verified the facts, citations and data'],
+  ['Data protection', 'A statement that no non-public material went into a tool without an agreement'],
+];
+
+const toc = [
+  { depth: 2, slug: 'summary', text: 'What you need to know' },
+  ...sections.map((s) => ({ depth: s.depth, slug: s.id, text: s.title })),
+  { depth: 2, slug: 'references', text: 'References' },
+];
+---
+<Layout title="Research standards" description="CalCompute's standards for research and report writing: sources, citations, evidence, review, conflicts of interest and the use of AI.">
+  <div class="flex gap-12">
+    <article class="min-w-0 flex-1 max-w-4xl">
+      <header class="pb-8">
+        <h1 class="text-3xl sm:text-4xl font-bold text-uc-navy tracking-tight mb-3">CalCompute research standards</h1>
+        <p class="text-lg text-gray-800 max-w-prose">These standards apply to all CalCompute research and report writing. They follow the practice of the University of California, the national laboratories and California's research universities. The rules for AI agents also draw on the published practice of AI companies and their researchers.</p>
+        <p class="mt-3 text-sm text-gray-600">Adopted December 2026</p>
+      </header>
+
+      <section id="summary" class="card px-6 py-5 mb-10 max-w-3xl" aria-labelledby="h-summary">
+        <h2 id="h-summary" class="text-lg font-bold text-uc-navy mb-3">What you need to know</h2>
+        <ul class="std-summary space-y-2 text-gray-800">
+          {summary.map((s) => <li>{s}</li>)}
+        </ul>
+      </section>
+
+      {sections.map((s) => (
+        <section id={s.id} aria-labelledby={`h-${s.id}`} class={`std-row grid gap-x-8 gap-y-2 lg:grid-cols-[11rem_minmax(0,1fr)] ${s.depth === 2 ? 'border-t border-gray-300 pt-7 pb-6' : 'border-t border-dashed border-gray-200 pt-5 pb-4'}`}>
+          {s.depth === 2
+            ? <h2 id={`h-${s.id}`} class="text-xl font-bold text-uc-navy leading-tight">{s.title}</h2>
+            : <h3 id={`h-${s.id}`} class="text-base font-semibold text-uc-navy leading-tight lg:pl-4">{s.title}</h3>}
+          <div class="min-w-0">
+            <div class="article-prose std-body" set:html={s.html} />
+            {s.disclosure && (
+              <dl class="card mt-1 mb-4 max-w-prose divide-y divide-gray-200 text-[0.95rem]">
+                {disclosure.map(([k, v]) => (
+                  <div class="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-x-4 px-4 py-2.5">
+                    <dt class="font-semibold text-gray-900">{k}</dt>
+                    <dd class="text-gray-700">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {s.basis.length > 0 && (
+              <p class="text-sm text-gray-600">Basis: {s.basis.map((id, i) => <>{i > 0 && ', '}<a class="text-uc-blue-dark underline underline-offset-2 hover:text-uc-navy" href={`#ref-${id}`}>{short[id]}</a></>)}</p>
+            )}
+          </div>
+        </section>
+      ))}
+
+      <section id="references" aria-labelledby="h-references" class="grid gap-x-8 gap-y-2 border-t border-gray-300 pt-7 lg:grid-cols-[11rem_minmax(0,1fr)]">
+        <h2 id="h-references" class="text-xl font-bold text-uc-navy leading-tight">References</h2>
+        <div class="min-w-0 max-w-prose">
+          {refs.map(([group, list]) => (
+            <>
+              <h3 class="text-base font-semibold text-gray-900 mb-2 [&:not(:first-child)]:mt-6">{group}</h3>
+              <ul class="space-y-2 text-[0.95rem] text-gray-700">
+                {list.map(([id, , cite, url]) => (
+                  <li id={`ref-${id}`} class="std-ref rounded-sm">{cite} <a class="text-uc-blue-dark underline underline-offset-2 hover:text-uc-navy break-words" href={url} target="_blank" rel="noopener">{url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')} ↗</a></li>
+                ))}
+              </ul>
+            </>
+          ))}
+        </div>
+      </section>
+    </article>
+    <WikiToc toc={toc} />
+  </div>
+</Layout>
+
+<style>
+  .std-row, #summary, #references { scroll-margin-top: 5rem; }
+  .std-summary li { padding-left: 1.1rem; position: relative; }
+  .std-summary li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 0.4rem; height: 0.4rem; background: var(--color-uc-blue); }
+  /* The prose sits in a column already; its first and last blocks need no outer margin. */
+  .std-body > :global(:first-child) { margin-top: 0; }
+  .std-body :global(table) { margin-top: 0.25rem; }
+  .std-ref { scroll-margin-top: 5rem; }
+  .std-ref:target { background: #fff4d6; outline: 4px solid #fff4d6; }
+</style>

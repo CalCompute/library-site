@@ -1,0 +1,213 @@
+---
+// The California public computing timeline as a plot: one lane for each kind, one dot of the grid for each year, one
+// mark for each event at its date (lib/directory.js, timelineRecords). Time is linear, so gaps and clusters show as
+// they are; marks in one lane that would touch move up or down a step. Each mark is a link to its event.
+// `page`: the timeline page (pages/timeline.astro). The plot pins under the header, a cursor follows the reader's
+// place in the list below it, and the kind chips, the institution list and Earlier and Later filter and step. Without
+// script the marks are anchors and the list is a list. On the home page (`base` = '/timeline/') nothing moves: the
+// readout only answers a hover or a focus.
+import { TIMELINE_KINDS } from '../lib/directory.js';
+import { slugSeg } from '../lib/wiki.js';
+const { records, base = '', page = false } = Astro.props;
+const y0 = Math.min(...records.map((r) => r.year)) - 1, y1 = Math.max(...records.map((r) => r.year)) + 2;
+const xOf = (t) => ((t - y0) / (y1 - y0)).toFixed(4);
+// Three steps per lane (middle, up, down), enough for the record's tightest cluster (three in 1969).
+const STEPS = [0, -1, 1], GAP = 0.7, placed = new Map();
+const marks = records.map((r) => {
+  const prev = placed.get(r.kind) ?? placed.set(r.kind, []).get(r.kind);
+  const s = STEPS.find((s) => prev.every((p) => p.s !== s || Math.abs(p.t - r.t) >= GAP)) ?? 0;
+  prev.push({ t: r.t, s });
+  return { ...r, s, x: xOf(r.t), lane: TIMELINE_KINDS.indexOf(r.kind), k: slugSeg(r.kind) };
+});
+const decades = Array.from({ length: Math.floor(y1 / 10) - Math.ceil(y0 / 10) + 1 }, (_, i) => (Math.ceil(y0 / 10) + i) * 10);
+const counts = Object.fromEntries(TIMELINE_KINDS.map((k) => [k, records.filter((r) => r.kind === k).length]));
+const institutions = [...new Set(records.flatMap((r) => r.institutions.map((x) => x.name)))].sort((a, b) => a.localeCompare(b));
+const first = marks[0];
+---
+{page && (
+  <div class="tl-controls" data-tl-controls>
+    <div class="flex flex-wrap gap-1.5" role="group" aria-label="Show kinds">
+      {TIMELINE_KINDS.map((k) => (
+        <button type="button" class="chip tl-chip" data-tl-kind={k} data-k={slugSeg(k)} aria-pressed="true">
+          <span class="tl-dot" aria-hidden="true"></span>{k} <span class="tabular-nums text-gray-500">{counts[k]}</span>
+        </button>
+      ))}
+    </div>
+    <div class="flex w-full flex-wrap items-center gap-2 text-sm sm:w-auto">
+      <label class="sr-only" for="tl-inst">Institution</label>
+      <select id="tl-inst" class="tl-select min-w-0 flex-1 sm:flex-none sm:w-56" data-tl-inst>
+        <option value="">All institutions</option>
+        {institutions.map((n) => <option value={n}>{n}</option>)}
+      </select>
+      <button type="button" class="btn" data-tl-step="-1" aria-keyshortcuts="ArrowLeft">Earlier</button>
+      <button type="button" class="btn" data-tl-step="1" aria-keyshortcuts="ArrowRight">Later</button>
+      <span class="text-gray-600 tabular-nums" data-tl-status aria-live="polite"></span>
+    </div>
+  </div>
+)}
+<div class={`tl ${page ? 'tl-page' : 'tl-teaser'}`} data-timeline={page ? 'page' : 'teaser'} style={`--years:${y1 - y0}`}>
+  <div class="tl-plot">
+    <ul class="tl-lanes" aria-hidden="true">
+      {TIMELINE_KINDS.map((k) => <li data-k={slugSeg(k)}><span class="tl-dot"></span>{k}</li>)}
+    </ul>
+    <div class="tl-field">
+      <div class="tl-track">
+        {decades.map((d) => <span class="tl-rule" style={`--x:${xOf(d)}`}></span>)}
+        {page && <span class="tl-cursor" style={`--x:${first.x}`} data-tl-cursor hidden></span>}
+        <ol class="contents" aria-label="Events, by date">
+          {marks.map((r, i) => (
+            <li class="contents"><a class="tl-mark" href={`${base}#${r.id}`} data-k={r.k} data-i={i} data-when={r.when} data-title={r.title} data-kind={r.kind}
+              style={`--x:${r.x};--l:${r.lane};--s:${r.s}`} aria-label={`${r.when}: ${r.title}`}></a></li>
+          ))}
+        </ol>
+      </div>
+      <div class="tl-axis" aria-hidden="true">
+        {decades.map((d) => <span style={`--x:${xOf(d)}`}>{d}</span>)}
+      </div>
+    </div>
+  </div>
+  <p class="tl-readout" data-tl-readout>
+    <b class="tabular-nums" data-when>{records[0].year} to {records.at(-1).year}</b>
+    <span data-title>{records.length} events. Point to a mark to read it.</span>
+    <span class="text-gray-600" data-kind></span>
+  </p>
+</div>
+
+<style>
+  .tl { --lane: 2.25rem; --m: 0.7rem; --nudge: 0.75rem; --dot: #cbd5e1; }
+  @media (max-width: 63.99rem) { .tl { --lane: 1.25rem; --m: 0.5rem; --nudge: 0.35rem; } }
+  :global([data-k='network']) { --c: #1295d8; }
+  :global([data-k='computing-center']) { --c: #002033; }
+  :global([data-k='computing-system']) { --c: #00778b; }
+  :global([data-k='research']) { --c: #e44c9a; }
+  :global([data-k='state-funding']) { --c: #ffb511; --ring: #002033; }
+  :global(.tl-dot) { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1.5px var(--ring, transparent); margin-right: 0.4rem; vertical-align: -0.02rem; }
+
+  .tl { background: white; border: 1px solid #e5e7eb; border-radius: 0.75rem; padding: 1rem 1rem 0.75rem; }
+  .tl-page { position: sticky; top: 4rem; z-index: 10; border-top-left-radius: 0; border-top-right-radius: 0; }
+  .tl-plot { display: grid; grid-template-columns: 1fr; }
+  .tl-lanes { display: none; }
+  @media (max-width: 63.99rem) { .tl-teaser .tl-lanes { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin-bottom: 0.6rem; font-size: 0.75rem; color: #4b5563; } }
+  @media (min-width: 64rem) {
+    .tl-plot { grid-template-columns: 10.5rem 1fr; }
+    .tl-lanes { display: block; font-size: 0.8125rem; color: #4b5563; }
+    .tl-lanes li { height: var(--lane); display: flex; align-items: center; }
+  }
+  .tl-track {
+    position: relative; height: calc(5 * var(--lane));
+    background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.5px);
+    background-size: calc(100% / var(--years)) var(--lane);
+  }
+  .tl-rule { position: absolute; top: 0; bottom: 0; left: calc(var(--x) * 100%); border-left: 1px solid #e5e7eb; }
+  .tl-axis { position: relative; height: 1.25rem; font-size: 0.75rem; color: #4b5563; font-variant-numeric: tabular-nums; }
+  .tl-axis span { position: absolute; left: calc(var(--x) * 100%); top: 0.2rem; transform: translateX(-50%); }
+  .tl-mark {
+    position: absolute; width: var(--m); height: var(--m); border-radius: 50%;
+    left: calc(var(--x) * 100%); top: calc((var(--l) + 0.5) * var(--lane) + var(--s) * var(--nudge));
+    transform: translate(-50%, -50%); background: var(--c); box-shadow: inset 0 0 0 1.5px var(--ring, transparent);
+  }
+  /* A larger target than the mark, for a finger or an unsteady hand. */
+  .tl-mark::after { content: ''; position: absolute; inset: -0.4rem; }
+  .tl-mark:hover, .tl-mark[aria-current='true'] { outline: 2px solid #002033; outline-offset: 2px; }
+  .tl-mark.is-off { opacity: 0.15; }
+  .tl-cursor { position: absolute; top: -0.25rem; bottom: -0.25rem; left: calc(var(--x) * 100%); border-left: 1.5px solid #002033; }
+  @media (prefers-reduced-motion: no-preference) { .tl-cursor { transition: left 0.2s ease-out; } }
+  .tl-readout { display: flex; gap: 0.6rem; align-items: baseline; min-height: 1.5rem; margin-top: 0.25rem; font-size: 0.875rem; color: #111827; white-space: nowrap; overflow: hidden; }
+  .tl-readout [data-title] { overflow: hidden; text-overflow: ellipsis; }
+  @media (min-width: 64rem) { .tl-readout { padding-left: 10.5rem; } }
+
+  .tl-controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; background: white; border: 1px solid #e5e7eb; border-bottom: 0; border-radius: 0.75rem 0.75rem 0 0; }
+  .tl-chip { display: inline-flex; align-items: center; gap: 0.25rem; }
+  .tl-chip .tl-dot { margin-right: 0.15rem; }
+  .tl-chip[aria-pressed='false'] .tl-dot { background: white; box-shadow: inset 0 0 0 1.5px var(--c); }
+  .tl-select { border: 1px solid #d1d5db; border-radius: 0.375rem; padding: 0.3rem 0.5rem; background: white; }
+</style>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const root of document.querySelectorAll<HTMLElement>('[data-timeline]')) {
+    const marks = [...root.querySelectorAll<HTMLAnchorElement>('.tl-mark')];
+    const out = root.querySelector<HTMLElement>('[data-tl-readout]')!;
+    const fixed = out.innerHTML;
+    const show = (a?: HTMLElement) => {
+      if (!a) { out.innerHTML = fixed; return; }
+      for (const f of ['when', 'title', 'kind']) out.querySelector<HTMLElement>(`[data-${f}]`)!.textContent = a.dataset[f]!;
+    };
+    let current: HTMLAnchorElement | undefined;
+    for (const a of marks) {
+      a.addEventListener('pointerenter', () => show(a));
+      a.addEventListener('focus', () => show(a));
+      a.addEventListener('pointerleave', () => show(current));
+      a.addEventListener('blur', () => show(current));
+    }
+    if (root.dataset.timeline !== 'page') continue;
+
+    // The page: the list's entries, in the marks' order.
+    const entries = [...document.querySelectorAll<HTMLElement>('[data-tl-entry]')];
+    const cursor = root.querySelector<HTMLElement>('[data-tl-cursor]')!;
+    const status = document.querySelector<HTMLElement>('[data-tl-status]')!;
+    cursor.hidden = false;
+    const set = (i: number) => {
+      if (current === marks[i]) return;
+      current?.removeAttribute('aria-current');
+      entries.forEach((e, k) => e.classList.toggle('is-current', k === i));
+      current = marks[i];
+      current.setAttribute('aria-current', 'true');
+      cursor.style.setProperty('--x', current.style.getPropertyValue('--x'));
+      show(current);
+    };
+    // An entry clears the header and the pinned plot when the page jumps to it.
+    // (html's scroll-padding clears the header and 1rem more; the margin clears the plot.)
+    const fit = () => document.documentElement.style.setProperty('--tl-top', `${root.offsetHeight}px`);
+    fit();
+    addEventListener('resize', fit);
+    // A link to an event opens on it, now that the plot's height is known.
+    const target = entries.findIndex((e) => `#${e.id}` === decodeURIComponent(location.hash));
+    if (target >= 0) entries[target].scrollIntoView({ block: 'start' });
+    // The current event: the last shown entry whose top is above a line 4rem under the plot.
+    let ticking = false;
+    const spy = () => {
+      ticking = false;
+      const line = root.getBoundingClientRect().bottom + 64;
+      let i = entries.findIndex((e) => !e.hidden);
+      entries.forEach((e, k) => { if (!e.hidden && e.getBoundingClientRect().top <= line) i = k; });
+      if (i >= 0) set(i);
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
+    spy();
+
+    const go = (i: number) => {
+      history.replaceState(null, '', `#${entries[i].id}`);
+      entries[i].scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+      set(i);
+    };
+    const step = (d: number) => {
+      const i = current ? marks.indexOf(current) : -1;
+      for (let k = i + d; k >= 0 && k < entries.length; k += d) if (!entries[k].hidden) return go(k);
+    };
+    for (const b of document.querySelectorAll<HTMLElement>('[data-tl-step]')) b.addEventListener('click', () => step(Number(b.dataset.tlStep)));
+    addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.target as HTMLElement).closest('input, select, textarea, dialog')) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); }
+    });
+
+    // Filters: the kinds that are on, and one institution or all.
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-tl-kind]')];
+    const inst = document.querySelector<HTMLSelectElement>('[data-tl-inst]')!;
+    const apply = () => {
+      const on = new Set(chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.tlKind));
+      let n = 0;
+      entries.forEach((e, k) => {
+        const shown = on.has(e.dataset.kind) && (!inst.value || e.dataset.inst!.split('|').includes(inst.value));
+        e.hidden = !shown;
+        marks[k].classList.toggle('is-off', !shown);
+        n += Number(shown);
+      });
+      for (const s of document.querySelectorAll<HTMLElement>('[data-tl-decade]')) s.hidden = !s.querySelector('[data-tl-entry]:not([hidden])');
+      status.textContent = n === entries.length ? '' : `${n} of ${entries.length} events`;
+      spy();
+    };
+    for (const c of chips) c.addEventListener('click', () => { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); apply(); });
+    inst.addEventListener('change', apply);
+  }
+</script>

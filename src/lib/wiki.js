@@ -52,7 +52,8 @@ export function outsideUrl(rel) {
   const md = copyOf(rel);
   if (!md) return null;
   const fm = readWiki(md).split('\n---', 2)[0];
-  return driveHref(routeOf(md)) ?? fm.match(/^(?:url|sourceUrl):\s*"?([^"\n]+?)"?\s*$/m)?.[1] ?? null;
+  // An Internet Archive address saved as http:// opens as https://, which the archive serves too; raw/ stays as fetched.
+  return driveHref(routeOf(md)) ?? fm.match(/^(?:url|sourceUrl):\s*"?([^"\n]+?)"?\s*$/m)?.[1]?.replace(/^http:\/\/web\.archive\.org\//, 'https://web.archive.org/') ?? null;
 }
 
 // Resolve a markdown href written in file `fromRel`. Returns {external} or {target, route}.

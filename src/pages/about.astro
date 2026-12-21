@@ -10,7 +10,7 @@ const sources = m.pages.filter((p) => p.rel.startsWith('wiki/sources/')).length;
 <Layout title="About">
   <article class="article-prose max-w-3xl">
     <h1>About the library</h1>
-    <p class="not-prose rounded-md border border-uc-blue/30 bg-[#eaf6fc] px-4 py-3 text-sm text-uc-navy">This library is a tool to navigate and explore the research. An AI agent keeps its pages and links current. The consortium does not use AI to write the CalCompute Framework Report.</p>
+    <p class="not-prose rounded-md border border-uc-blue/30 bg-[#eaf6fc] px-4 py-3 text-sm text-uc-navy">This library is a tool to navigate and explore the research. An AI agent keeps its pages and links current.</p>
     <p>California's Government Code section 11546.8, added by SB 53 in 2025, asks a consortium to send the Legislature a framework for CalCompute, a public cloud computing cluster, by January 1, 2027. The framework has seven elements, from a landscape analysis to the use of the public sector workforce.</p>
     <p>This library collects the public documents behind that work: {sources} sources so far, each with a citation, what it says in its own words, and the elements it is about. It reports what the sources say. It does not say what the Report will recommend, and it is not a position of the consortium.</p>
 
@@ -23,6 +23,7 @@ const sources = m.pages.filter((p) => p.rel.startsWith('wiki/sources/')).length;
     <h2>Where everything is</h2>
     <ul>
       <li><a href="/library/">Sources</a>: every source, with filters by element, tier and origin.</li>
+      <li><a href="/standards/">Research standards</a>: CalCompute's standards for research and report writing.</li>
       <li><a href="/explorer/">Compute Governance Explorer</a>: who owns, hosts, runs, funds, governs and allocates shared AI and HPC compute, compared across real configurations.</li>
       <li><a href="/wiki/overview/">Overview</a> and the <a href="/statute/">statute</a>.</li>
       <li>Original documents: government documents and open-licensed files are in <a href="/raw/">raw/</a>{drive && <> and the public <a href={drive} target="_blank" rel="noopener">Google Drive</a></>}. Other sources link to their publisher.</li>

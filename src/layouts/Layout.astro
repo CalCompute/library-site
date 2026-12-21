@@ -14,7 +14,7 @@ const nav = [['/graph/', 'Graph'], ['/explorer/', 'Explorer'], ['/directory/', '
 const SLACK = 'https://join.slack.com/t/calcompute/shared_invite/zt-4ept8frp0-s35_861eT5uQRwVQ8_Uk0A';
 const footer = [
   ['Report', [['/statute/', 'Statute'], ['/wiki/elements/statutory-requirements/', 'Statutory requirements'], ['/wiki/overview/', 'Overview']]],
-  ['Library', [['/library/', 'Sources'], ['/directory/', 'California Compute Landscape'], ['https://californiacompute.org/directory/', 'California Compute Directory ↗'], ['/graph/', 'Graph'], ['/explorer/', 'Compute Governance Explorer'], ['/wiki/index/', 'Index'], [folderUrl(m, 'CalCompute Library') ?? '/library/', 'Drive ↗'], ['https://github.com/CalCompute/library-wiki', 'GitHub ↗'], ['/raw/', 'Originals (raw/)']]],
+  ['Library', [['/library/', 'Sources'], ['/directory/', 'California Compute Landscape'], ['/timeline/', 'California public computing timeline'], ['https://californiacompute.org/directory/', 'California Compute Directory ↗'], ['/graph/', 'Graph'], ['/explorer/', 'Compute Governance Explorer'], ['/wiki/index/', 'Index'], [folderUrl(m, 'CalCompute Library') ?? '/library/', 'Drive ↗'], ['https://github.com/CalCompute/library-wiki', 'GitHub ↗'], ['/raw/', 'Originals (raw/)']]],
   ['Take part', [['https://californiacompute.org/get-involved/', 'Take the survey ↗'], ['/about/', 'About'], ['/how-it-works/', 'How it works'], ['#suggest', 'Suggest or correct'], ['https://californiacompute.org/', 'CalCompute ↗']]],
 ];
 // The footer's icon row, CaliforniaCompute.org's (its Footer.astro): [href, label, SVG path or image]. Its marks are inline
@@ -158,7 +158,7 @@ const active = (href) => (href === '/' ? here === '/' : here.startsWith(href.rep
       <hr class="border-uc-blue-light/30" />
       <div class="max-w-7xl mx-auto px-4 pt-6 pb-8 flex flex-col sm:flex-row sm:justify-between gap-2 text-xs text-gray-400">
         <p>© {new Date().getFullYear()} CalCompute</p>
-        <p>This library is a tool to navigate and explore the research. The consortium does not use AI to write the CalCompute Framework Report.</p>
+        <p>This library is a tool to navigate and explore the research.</p>
       </div>
     </footer>}
 

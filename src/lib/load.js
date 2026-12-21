@@ -9,7 +9,7 @@ import { todayPT } from './calendar.js';
 
 export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 // The catalog pages that link to nearly everything. In the graph data; hidden in the default view.
-const HUBS = new Set(['wiki/index.md', 'wiki/log.md']);
+const HUBS = new Set(['wiki/index.md']);
 // AGENTS.md: "`raw/` holds the original documents. You never change them. `wiki/` holds the pages you write."
 const agentEditable = (rel) => rel.startsWith('wiki/');
 
@@ -17,7 +17,7 @@ const relOf = (filePath) => path.relative(WIKI, path.resolve(filePath)).split(pa
 const firstH1 = (body) => body.match(/^#\s+(.+)$/m)?.[1]?.trim();
 
 let cache;
-const emptyModel = () => ({ pages: [], byRel: new Map(), byRoute: new Map(), byTitle: new Map(), linksOut: new Map(), linksIn: new Map(), unresolved: [], graph: { nodes: [], edges: [] }, elements: [], requirements: { headers: [], rows: [] }, members: [], teamNames: new Set(), entityFor: () => null, sourceInfo: new Map(), sourcesTable: { headers: [], rows: [] }, flags: [], status: { entries: [] }, meta: [], folders: {}, activity: { stats: [], items: [], calendar: [] }, calendar: { today: '', items: [] }, groups: [] });
+const emptyModel = () => ({ pages: [], byRel: new Map(), byRoute: new Map(), byTitle: new Map(), linksOut: new Map(), linksIn: new Map(), unresolved: [], graph: { nodes: [], edges: [] }, elements: [], requirements: { headers: [], rows: [] }, members: [], teamNames: new Set(), entityFor: () => null, sourceInfo: new Map(), sourcesTable: { headers: [], rows: [] }, flags: [], status: {}, meta: [], folders: {}, activity: { stats: [], items: [], calendar: [] }, calendar: { today: '', items: [] }, groups: [] });
 export async function load() {
   if (cache) return cache;
   const [w, r, meta] = await Promise.all([getCollection('wiki'), getCollection('raw'), getCollection('meta')]);
@@ -191,12 +191,7 @@ export async function load() {
 
   const flags = pages.filter((p) => p.tree === 'wiki').flatMap((p) => flagsIn(p.body).map((f) => ({ ...f, page: p })));
 
-  // ---- log ----
-  const log = byRel.get('wiki/log.md')?.body || '';
-  const entries = [...log.matchAll(/^## \[(\d{4}-\d\d-\d\d)\] (\w+) \| (.+)$\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)].map((x) => ({
-    date: x[1], type: x[2], title: x[3].trim(), summary: x[4].match(/^- Summary: (.+)$/m)?.[1] ?? '' }));
   const status = {
-    lastLog: entries.at(-1) ?? null, logCount: entries.length, entries,
     indexUpdated: index?.body.match(/_Last updated: ([^_]+)_/)?.[1],
     built: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
     commit: wikiCommit(),

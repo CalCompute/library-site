@@ -9,7 +9,8 @@ import Shelf from '../components/Shelf.astro';
 import NewsletterForm from '../components/NewsletterForm.astro';
 import DirectoryTeaser from '../components/DirectoryTeaser.jsx';
 import regions from '../data/ca-regions.json';
-import { directoryRecords, programRecords, USABLE } from '../lib/directory.js';
+import { directoryRecords, programRecords, timelineRecords, USABLE } from '../lib/directory.js';
+import Timeline from '../components/Timeline.astro';
 
 const m = await load();
 const drive = folderUrl(m, 'CalCompute Library');
@@ -29,6 +30,8 @@ const records = directoryRecords(m).filter((r) => USABLE.includes(r.kind)).map((
 const placed = new Set(records.flatMap((r) => r.regions).filter((g) => regions.regions.some((x) => x.name === g))).size;
 const SERVICE = 'https://californiacompute.org/directory/';
 const directoryViews = [[SERVICE, 'Find a program you can use'], [`${SERVICE}#offers=GPU%20compute`, 'GPU compute'], [`${SERVICE}#serves=Nonprofits`, 'For nonprofits'], [`${SERVICE}#serves=Government`, 'For public agencies'], ['/directory/research/', 'Research projects'], ['/directory/programs/', `Funding and policy (${programRecords(m).length})`], ['/directory/institutions/', 'Research institutions']];
+// The timeline section: the plot alone, still; each mark opens its event on the timeline page.
+const timeline = timelineRecords(m);
 const ext = (href) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {});
 // The explorer's map and one 3-D view, framed side by side (pages/embed/explorer.astro).
 const explorerEmbed = '/embed/explorer/';
@@ -110,6 +113,19 @@ const explorerViews = { count: 17, first: 'cenic',
       </ul>
     </div>
   </section>
+
+  {timeline.length > 0 && (
+    <section id="timeline" class="relative z-10 max-w-7xl mx-auto px-4 pb-12 scroll-mt-16">
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-xl font-bold">California public computing, {timeline[0].year} to {timeline.at(-1).year}</h2>
+          <p class="text-sm text-gray-600">{timeline.length} dated steps in shared computing that public money paid for, each with its public sources.</p>
+        </div>
+        <a class="btn btn-primary" href="/timeline/">Open the timeline</a>
+      </div>
+      <Timeline records={timeline} base="/timeline/" />
+    </section>
+  )}
 
   <section class="relative z-10 max-w-7xl mx-auto px-4 pb-12">
     <h2 class="text-xl font-bold mb-4">The seven elements</h2>

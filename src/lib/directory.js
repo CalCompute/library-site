@@ -1,7 +1,7 @@
 // The California Compute Directory's records, read from the library's directory page and its federal and state
 // programs page as written (../library-wiki). The directory page and the home page's section both use them.
 // A cell may hold several values, separated by "; " (library-wiki .agents/skills/ingest/page-formats.md, Directory page).
-import { parseTable, inline, plain, slugSeg, resolveHref, LINK_RE } from './wiki.js';
+import { parseTable, inline, plain, slugSeg, resolveHref, routeOf, LINK_RE } from './wiki.js';
 import { markForEntity } from './brand.js';
 
 const rowsOf = (p) => (p ? parseTable(p.body).rows : []);
@@ -82,6 +82,34 @@ export function lawRecords(m, origin) {
       }).filter((s) => s.href),
     };
   }).sort((a, b) => !a.summary - !b.summary || (b.dates[0]?.date ?? '').localeCompare(a.dates[0]?.date ?? '') || a.name.localeCompare(b.name));
+}
+
+// The California public computing timeline: one record for each row of the library's timeline page, in the page's
+// date order, for pages/timeline.astro and the home page's section (components/Timeline.astro). `t` is the date as a
+// year with its fraction, where the plot puts the mark: a year alone sits mid-year, a month mid-month.
+export const timelinePage = (m) => m.byRel.get('wiki/directories/California public computing timeline.md');
+export const TIMELINE_KINDS = ['Network', 'Computing center', 'Computing system', 'Research', 'State funding'];
+const MONTHS = ['Jan.', 'Feb.', 'March', 'April', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+export function yearOf(date) {
+  const [y, mo, d] = date.split('-').map(Number);
+  if (!mo) return y + 0.5;
+  return y + (mo - 1 + (d ? (d - 0.5) / new Date(Date.UTC(y, mo, 0)).getUTCDate() : 0.5)) / 12;
+}
+// AP style: "1985-11-14" -> "Nov. 14", "1969-09" -> "September", "1974" -> ""; whenOf gives the whole date, "Nov. 14, 1985".
+const dayOf = (date) => { const [, mo, d] = date.split('-').map(Number); return mo ? (d ? `${MONTHS[mo - 1]} ${d}` : FULL[mo - 1]) : ''; };
+const FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const whenOf = (date) => { const [y, mo, d] = date.split('-').map(Number); return !mo ? `${y}` : d ? `${MONTHS[mo - 1]} ${d}, ${y}` : `${FULL[mo - 1]} ${y}`; };
+export function timelineRecords(m) {
+  const page = timelinePage(m);
+  return rowsOf(page).map((r) => {
+    const date = plain(r.Date), title = plain(r.Title || '') || plain(r.Event).split(/(?<=\.)\s/)[0];
+    return {
+      id: `e-${slugSeg(`${date} ${title}`)}`, date, t: yearOf(date), year: Number(date.slice(0, 4)), day: dayOf(date), when: whenOf(date),
+      title, text: inline(r.Event, page.rel), kind: plain(r.Kind), funders: list(r.Funders), checked: plain(r.Checked),
+      institutions: list(r.Institutions).map((name) => ({ name, route: routeOf(`wiki/entities/${name}.md`), mark: markForEntity(name) })),
+      sources: [...(r.Sources || '').matchAll(LINK_RE)].map(([, t, href]) => ({ title: plain(t), route: resolveHref(page.rel, href).route })).filter((s) => s.route),
+    };
+  });
 }
 
 export function programRecords(m) {

@@ -17,7 +17,7 @@ const { Content, headings } = await render(page.entry);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const outlinks = linkList(m, m.linksOut.get(page.rel));
 const backlinks = linkList(m, m.linksIn.get(page.rel));
-const local = page.data && !page.readme && page.rel !== 'wiki/index.md' && page.rel !== 'wiki/log.md' ? localGraph(m, page.rel) : { nodes: [] };
+const local = page.data && !page.readme && page.rel !== 'wiki/index.md' ? localGraph(m, page.rel) : { nodes: [] };
 const hideH1 = headings[0]?.depth === 1 && headings[0].text.trim() === page.title.trim();
 const folder = page.rel.split('/').slice(0, -1).join('/');
 const element = page.rel.startsWith('wiki/elements/') && page.data.element;
@@ -151,6 +151,16 @@ const meta = Object.entries({
       <p class="text-sm text-gray-600 mt-1">Who owns, hosts, runs, funds, governs and allocates shared AI and HPC compute, compared across real configurations, with every fact tagged and sourced.</p>
     </div>
     <a class="btn btn-primary shrink-0" href="/explorer/">Open the explorer</a>
+  </aside>
+)}
+{page.rel === 'wiki/directories/California public computing timeline.md' && (
+  <aside class="card p-5 mb-8 flex flex-col sm:flex-row sm:items-center gap-4" data-pagefind-ignore>
+    <div class="flex-1">
+      <p class="text-sm font-semibold text-gray-600 mb-1">Interactive</p>
+      <h2 class="text-lg font-bold text-uc-navy">California public computing timeline</h2>
+      <p class="text-sm text-gray-600 mt-1">The same records on a scale of years, by kind, with each event's institutions and sources.</p>
+    </div>
+    <a class="btn btn-primary shrink-0" href="/timeline/">Open the timeline</a>
   </aside>
 )}
 {element && <Shelf shelf={m.shelves.find((s) => s.L === element)} heading="Shelf" />}

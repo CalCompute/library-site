@@ -1,0 +1,76 @@
+---
+// The California public computing timeline: the library's timeline page (a directory page, written in the research
+// wiki and sent here) as a plot over a dated list. components/Timeline.astro draws the plot and runs the page's
+// navigation; lib/directory.js reads the rows. Nothing is added here: each event says what its row says.
+import Layout from '../layouts/Layout.astro';
+import Timeline from '../components/Timeline.astro';
+import { load } from '../lib/load.js';
+import { timelineRecords } from '../lib/directory.js';
+import { slugSeg } from '../lib/wiki.js';
+const m = await load();
+const records = timelineRecords(m);
+const first = records[0]?.year, last = records.at(-1)?.year;
+const sources = new Set(records.flatMap((r) => r.sources.map((s) => s.route))).size;
+const checked = records.map((r) => r.checked).sort().at(-1);
+const decades = Object.entries(Object.groupBy(records, (r) => `${Math.floor(r.year / 10) * 10}s`));
+const title = `California public computing, ${first} to ${last}`;
+---
+<Layout title="California public computing timeline" description="Dated steps in shared computing in California that public money paid for: networks, computing centers and systems, university research and state funding, each with its public sources.">
+  <header class="mb-5">
+    <h1 class="text-3xl sm:text-4xl font-bold text-uc-navy tracking-tight mb-2">{title}</h1>
+    <p class="text-gray-700 max-w-prose">Dated steps in shared computing in California that public money paid for: networks, computing centers and systems, university research, and state funding for them. Each event says only what its public sources say.</p>
+    <dl class="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+      {[[records.length, 'events'], [sources, 'public sources cited'], [checked, 'last checked']].filter(([v]) => v).map(([v, label]) => (
+        <div><dt class="sr-only">{label}</dt><dd><b class="text-lg font-bold text-uc-navy tabular-nums">{v}</b> <span class="text-gray-500">{label}</span></dd></div>
+      ))}
+    </dl>
+  </header>
+
+  <div>
+    <Timeline records={records} page />
+    <div class="mt-6">
+      {decades.map(([decade, list]) => (
+        <section data-tl-decade aria-labelledby={`d-${decade}`} class="mb-2">
+          <h2 id={`d-${decade}`} class="flex items-baseline justify-between border-b border-gray-300 pt-6 pb-1 mb-1">
+            <span class="text-xl font-bold text-uc-navy tabular-nums">{decade}</span>
+            <span class="text-sm font-normal text-gray-600 tabular-nums">{list.length} {list.length === 1 ? 'event' : 'events'}</span>
+          </h2>
+          {list.map((r) => (
+            <article id={r.id} data-tl-entry data-kind={r.kind} data-k={slugSeg(r.kind)} data-inst={r.institutions.map((x) => x.name).join('|')} class="tl-entry grid gap-x-6 gap-y-1 py-5 pl-4 sm:grid-cols-[7rem_1fr]">
+              <p class="flex items-baseline gap-2 sm:block">
+                <span class="block text-3xl font-bold text-uc-navy tabular-nums leading-none">{r.year}</span>
+                {r.day && <span class="block text-sm text-gray-600 sm:mt-1">{r.day}</span>}
+              </p>
+              <div class="min-w-0 max-w-prose">
+                <p class="text-sm text-gray-600"><span class="tl-dot" aria-hidden="true"></span>{r.kind}</p>
+                <h3 class="text-lg font-bold text-uc-navy mt-0.5">{r.title}</h3>
+                <p class="text-gray-800 mt-1" set:html={r.text} />
+                {r.institutions.length > 0 && (
+                  <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Institutions">
+                    {r.institutions.map((x) => {
+                      const inner = <>{x.mark && <img src={x.mark} alt="" width="16" height="16" class="h-4 w-auto max-w-12 object-contain" loading="lazy" />}{x.name}</>;
+                      return <li>{x.route
+                        ? <a class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2.5 py-0.5 text-sm text-uc-blue-dark hover:border-gray-400" href={x.route}>{inner}</a>
+                        : <span class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2.5 py-0.5 text-sm text-gray-700">{inner}</span>}</li>;
+                    })}
+                  </ul>
+                )}
+                <dl class="mt-3 text-sm text-gray-600 space-y-0.5">
+                  {r.funders.length > 0 && <div><dt class="inline font-semibold text-gray-700">Funders: </dt><dd class="inline">{r.funders.join('; ')}</dd></div>}
+                  <div><dt class="inline font-semibold text-gray-700">{r.sources.length === 1 ? 'Source' : 'Sources'}: </dt><dd class="inline">{r.sources.map((s, i) => <>{i > 0 && '; '}<a class="text-uc-blue-dark hover:underline" href={s.route}>{s.title}</a></>)}</dd></div>
+                </dl>
+              </div>
+            </article>
+          ))}
+        </section>
+      ))}
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .tl-entry { border-left: 3px solid #e5e7eb; scroll-margin-top: var(--tl-top, 12rem); }
+  .tl-entry:target, .tl-entry.is-current { border-left-color: var(--c); }
+  .tl-entry:target { background: #f5fafd; }
+  @media (min-width: 64rem) { .tl-entry { scroll-margin-top: var(--tl-top, 15.5rem); } }
+</style>
