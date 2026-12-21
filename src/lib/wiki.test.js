@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { resolveHref, routeOf, flagsIn, pyconst, readWiki, readJson, files, rehosted, WIKI, profileLinks, rendersHere, linkOutToDrive, driveHref, coverOf, remoteCoverOf, remotePdfSources, tooLarge, MAX_CELLS } from './wiki.js';
+import { resolveHref, routeOf, flagsIn, pyconst, readWiki, readJson, files, rehosted, WIKI, profileLinks, rendersHere, linkOutToDrive, driveHref, coverOf, remoteCoverOf, remotePdfSources, tooLarge, MAX_CELLS, MAX_PARAGRAPH } from './wiki.js';
 import { parseHash, toHash } from './hash.js';
 import { subscriber, suggestion } from '../worker.js';
 
@@ -284,6 +284,8 @@ test('a raw copy too large for the parser is found by its table cells or its lon
   assert.ok(big && big.cells > MAX_CELLS && big.rows === MAX_CELLS / 10 + 2); // the header row counts, the --- row does not
   assert.ok(tooLarge('---\nurl: x\n---\n' + '{"a":1,'.repeat(200_000))); // one 1.4-million-character line
   assert.equal(tooLarge('A paragraph.\n\n| a | b |\n| --- | --- |\n| 1 | 2 |'), null);
+  assert.ok(tooLarge('{\n' + '  "Respondent": "x",\n'.repeat(60_000))?.paragraph > MAX_PARAGRAPH); // a JSON feed with no blank line
+  assert.equal(tooLarge(('A line of a paragraph.\n'.repeat(1000) + '\n').repeat(100)), null); // long text in short paragraphs
 });
 
 test('timeline records: one for each row, a known kind, a date in order, a title and a source', async () => {

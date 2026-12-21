@@ -331,17 +331,22 @@ export const remotePdfSources = () => [...files].filter((f) => f.startsWith('wik
 // feed) costs the Markdown parser gigabytes, or overflows its stack. Measured Dec. 13, 2026, one file alone: 81,000
 // table cells took 1 GB, 246,000 took 0.8 GB and 3 minutes, 419,000 took 2.2 GB and 6 minutes, 1.07 million ran
 // out of 6 GB; one table of 90,000 cells overflowed the stack; a 4.4-million-character line hangs. Tables of
-// about 34,000 cells parse in under 0.5 GB. content.config.ts leaves such a copy out of the parse; its page keeps the frontmatter and a note.
+// about 34,000 cells parse in under 0.5 GB. A JSON feed of 70,000 short lines with no blank line between them is one
+// paragraph of 2.3 million characters: it took 18 minutes and then overflowed the stack (Dec. 21, 2026); the next
+// longest paragraph, 445,000 characters, parses.  content.config.ts leaves such a copy out of the parse; its page keeps the frontmatter and a note.
 // The limits are fixed from the files of Dec. 2026: lower them if a build runs short of memory again.
 export const MAX_CELLS = 50_000;
 export const MAX_LINE = 1_000_000;
+export const MAX_PARAGRAPH = 1_000_000;
 export function tooLarge(text) {
-  let rows = 0, cells = 0, line = 0;
+  let rows = 0, cells = 0, line = 0, paragraph = 0, run = 0;
   for (const l of text.split('\n')) {
     line = Math.max(line, l.length);
+    run = l.trim() && !l.startsWith('|') ? run + l.length + 1 : 0;
+    paragraph = Math.max(paragraph, run);
     if (l.startsWith('|') && !/^\|[\s:|-]+$/.test(l)) { rows++; cells += l.split('|').length - 2; }
   }
-  return cells > MAX_CELLS || line > MAX_LINE ? { rows, cells, line } : null;
+  return cells > MAX_CELLS || line > MAX_LINE || paragraph > MAX_PARAGRAPH ? { rows, cells, line, paragraph } : null;
 }
 // Smaller files cannot reach either limit: a table cell takes at least three characters.
 export const tooLargeFiles = () => [...files].filter((f) => /^raw\/.+\.md$/.test(f) && fs.statSync(path.join(WIKI, f)).size > 256 * 1024)

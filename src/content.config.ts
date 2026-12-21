@@ -4,15 +4,17 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { defineCollection } from 'astro:content';
 import { glob, type Loader, type LoaderContext } from 'astro/loaders';
-import { WIKI, idOf, tooLarge, tooLargeFiles } from './lib/wiki.js';
+import { WIKI, idOf, tooLarge, tooLargeFiles, MAX_CELLS, MAX_LINE, MAX_PARAGRAPH } from './lib/wiki.js';
 
 // raw/ copies too large for the Markdown parser (wiki.js, tooLarge) stay out of the parse. Each still gets its
 // page: the same frontmatter, and a short note in place of the body that says where the original is.
 const LARGE = tooLargeFiles();
 const globEscape = (s: string) => s.replace(/[*?[\]{}()!]/g, '\\$&');
 const n = (x: number) => x.toLocaleString('en-US');
-const note = (data: Record<string, unknown>, size: { rows: number; cells: number; line: number }) => {
-  const what = size.cells > size.line ? `a table of ${n(size.rows)} rows` : `a line of ${n(size.line)} characters`;
+const note = (data: Record<string, unknown>, size: { rows: number; cells: number; line: number; paragraph: number }) => {
+  const what = size.paragraph > MAX_PARAGRAPH && size.cells <= MAX_CELLS && size.line <= MAX_LINE
+    ? `a block of ${n(size.paragraph)} characters with no blank line`
+    : size.cells > size.line ? `a table of ${n(size.rows)} rows` : `a line of ${n(size.line)} characters`;
   const url = String(data.url || data.sourceUrl || '');
   const where = url ? `The original is at [${data.publisher || url.replace(/^\w+:\/\/([^/]+).*$/, '$1')}](${url}).` : data.original ? `The original is \`${data.original}\`, in the same folder.` : '';
   return `This copy holds ${what}, too large to show as a web page. ${where}`.trim();
